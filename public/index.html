@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cartão Fidelidade · Na Brasa Brazilândia</title>
+<meta name="theme-color" content="#B5121B">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#C8161D;--red2:#7E0A0F;--yel:#FFC20E;--ok:#1F9D55;--bg:#FFF6EA;--fg:#1A1210;--card:#FFFFFF;--muted:#6E5F55;--line:#EADBC6;--paper:#FBF0D9;--ink:#1A1210}
+[data-theme=dark]{--bg:#150B09;--fg:#F7EEE6;--card:#231513;--muted:#B9A79A;--line:#3B2622;--paper:#2C1C17;--ink:#F7EEE6}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Archivo,system-ui,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+header{background:linear-gradient(135deg,var(--red),var(--red2));padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:8px;font:24px Anton,Impact,sans-serif;letter-spacing:1px;color:var(--yel);text-decoration:none}
+.brand svg{width:32px;height:32px}
+#theme{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:16px}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px;margin:.2em 0 .4em}
+.btn{border:0;border-radius:12px;padding:13px 18px;font:800 15px Archivo,sans-serif;cursor:pointer;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;text-align:center}
+.btn.y{background:var(--yel);color:#1A1210}.btn.g{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
+.btn.k{background:#000;color:#fff}.btn.ok{background:var(--ok)}.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.back{margin:0 6px 12px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
+label{font-weight:600;font-size:14px}
+input,textarea{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font:16px Archivo,sans-serif;margin:4px 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 170px}
+.muted{color:var(--muted)}
+.hero{text-align:center;padding:36px 16px 28px;border-radius:22px;color:#fff;background:radial-gradient(120% 90% at 50% 100%,#F04A1A 0,#C8161D 35%,#5E070B 100%);overflow:hidden}
+.hero svg{width:84px}
+.hero h1{font-size:clamp(44px,12vw,76px);line-height:.95;color:var(--yel);margin:6px 0}
+.hero h1 small{display:block;font:600 14px Archivo;letter-spacing:4px;color:#fff;opacity:.85}
+.hero p{font:clamp(20px,5vw,28px)/1.15 Anton,sans-serif;max-width:520px;margin:14px auto 22px}
+.cartao{background:var(--paper);background-image:radial-gradient(rgba(120,80,30,.08) 1px,transparent 1px);background-size:5px 5px;border-radius:14px;padding:18px;border:2px dashed var(--red);box-shadow:0 14px 30px -12px rgba(90,10,10,.45);color:var(--ink);margin:12px 0}
+.ctop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cbrand{display:flex;align-items:center;gap:6px;font:22px Anton,sans-serif;color:var(--red)}.cbrand svg{width:28px}
+.cartao .lema{font-weight:800;margin:6px 0 0}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(6px,2vw,14px);margin-top:14px}
+.slot{aspect-ratio:1;border:2.5px dashed #C9B08C;border-radius:50%;display:grid;place-items:center;font:clamp(14px,4vw,20px) Anton,sans-serif;color:#C9B08C}
+.slot.on{border:3px double var(--red);background:rgba(200,22,29,.09);transform:rotate(-8deg)}
+.slot.on svg{width:70%}
+.slot.new{animation:stamp .75s cubic-bezier(.2,1.5,.4,1)}
+@keyframes stamp{0%{transform:scale(2.8) rotate(-35deg);opacity:0}55%{transform:scale(.82) rotate(-5deg);opacity:1}75%{transform:scale(1.06) rotate(-9deg)}100%{transform:scale(1) rotate(-8deg)}}
+@media (prefers-reduced-motion:reduce){.slot.new{animation:none}}
+.live{font-weight:800;font-size:13px;color:var(--ok)}.live.off{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px}
+.stats b{display:block;font:24px Anton,sans-serif;color:var(--red)}.stats small{color:var(--muted)}
+.item{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;z-index:50}
+.modal>div{background:var(--card);border-radius:18px;padding:20px;width:100%;max-width:480px;max-height:92vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ok);color:#fff;padding:13px 20px;border-radius:12px;font-weight:800;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw}
+.toast.err{background:#B42318}
+summary{cursor:pointer;padding:6px 0}
+</style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<header><a class="brand" href="#/"><span id="hlogo"></span>NA BRASA</a><button id="theme" aria-label="Alternar modo claro/escuro">🌓</button></header>
+<main id="app">Carregando…</main>
+<script>
+const C = window.APP_CONFIG;
+const sb = C && C.url ? supabase.createClient(C.url, C.anonKey) : null;
+const $ = s => document.querySelector(s), app = $('#app');
+const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3c5 12 19 18 19 35a19 19 0 0 1-38 0c0-10 5-15 9-19 1 6 4 9 7 10-3-10 0-19 3-26z" fill="#FFC20E"/><path d="M33 29c2 6 9 9 9 18a10 10 0 0 1-20 0c0-5 3-8 5-10 1 3 2 5 4 6-1-5 0-10 2-14z" fill="#E8531A"/></svg>`;
+const STAMP = `<svg viewBox="0 0 64 64" aria-label="Carimbo Na Brasa"><path d="M32 6c4 10 15 15 15 29a15 15 0 0 1-30 0c0-8 4-12 7-15 1 5 3 7 6 8-2-8 0-16 2-22z" fill="#C8161D"/><text x="32" y="60" text-anchor="middle" font-family="Anton,Impact" font-size="11" fill="#C8161D">NA BRASA</text></svg>`;
+$('#hlogo').innerHTML = LOGO;
+const MSG_CAD = 'Olá! Quero participar do programa de fidelidade da Na Brasa Brazilândia. Como faço meu cadastro?';
+const MSG_NOME = 'Olá! Gostaria de solicitar a alteração do meu nome no cartão fidelidade.';
+const BACK = `<a class="btn g back" href="#/">← Início</a>`;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dig = s => String(s || '').replace(/\D/g, '');
+const normTel = t => { t = dig(t); return (t.length === 12 || t.length === 13) && t.startsWith('55') ? t.slice(2) : t; };
+const fTel = t => { t = normTel(t); return t.length >= 10 ? `(${t.slice(0,2)}) ${t.slice(2,-4)}-${t.slice(-4)}` : t; };
+const fDt = d => d ? new Date(d).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'}) : '—';
+const fData = d => d ? new Date(d).toLocaleDateString('pt-BR') : '—';
+const fBRL = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const errMsg = e => (e && (e.message || e.error_description)) || 'Erro inesperado. Tente de novo.';
+function toast(m, err) { const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.setAttribute('role','status'); t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 3500); }
+function modal(html) { const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div role="dialog" aria-modal="true">${html}</div>`; document.body.append(m); return m; }
+function confirmar(titulo, texto, ok = 'Confirmar') {
+  return new Promise(r => { const m = modal(`<h3>${titulo}</h3><p>${texto}</p><div class="row"><button class="btn g" data-n>Cancelar</button><button class="btn" data-y>${ok}</button></div>`);
+    m.querySelector('[data-n]').onclick = () => { m.remove(); r(false); }; m.querySelector('[data-y]').onclick = () => { m.remove(); r(true); }; });
+}
+async function busy(btn, fn) { const t = btn.innerHTML; btn.disabled = true; btn.innerHTML = 'Aguarde…'; try { return await fn(); } catch (e) { toast(errMsg(e), 1); } finally { if (btn.isConnected) { btn.disabled = false; btn.innerHTML = t; } } }
+
+function cartao(n, o = {}) {
+  let s = ''; for (let i = 0; i < 10; i++) s += `<div class="slot${i < n ? ' on' : ''}${i === o.novo ? ' new' : ''}">${i < n ? STAMP : i + 1}</div>`;
+  return `<div class="cartao"><div class="ctop"><span class="cbrand">${LOGO}NA BRASA</span>${o.live !== undefined ? `<span id="live" class="live${o.live ? '' : ' off'}">● ${o.live ? 'AO VIVO' : 'conectando…'}</span>` : ''}</div>
+  ${o.nome ? `<h2>Olá, ${esc(o.nome)}!</h2>` : ''}<p class="lema">Peça, acumule pontos e ganhe um Hambúrguer grátis!</p><div class="slots">${s}</div></div>`;
+}
+const stats = c => `<div class="stats"><div><b>${c.carimbos}/10</b><small>carimbos</small></div><div><b>${c.resgates}</b><small>resgatados</small></div><div><b>${fData(c.ultimo_carimbo)}</b><small>último carimbo</small></div></div>`;
+
+async function lojaWpp() { const { data } = await sb.from('configuracoes').select('whatsapp').eq('id', 1).maybeSingle(); return data?.whatsapp; }
+async function botoesWpp() {
+  const n = await lojaWpp();
+  const b = (m, txt, cls) => n ? `<a class="btn ${cls}" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(m)}">${txt}</a>` : `<button class="btn ${cls}" onclick="toast('A loja ainda não configurou o WhatsApp.',1)">${txt}</button>`;
+  return `<div class="row" style="margin-top:12px">${b(MSG_CAD, 'QUERO ME CADASTRAR', 'y')}${b(MSG_NOME, 'PEDIR ALTERAÇÃO DE NOME', 'g')}</div>`;
+}
+
+/* ---------------- TELA INICIAL ---------------- */
+function viewHome() {
+  app.innerHTML = `<section class="hero">${LOGO}<h1><small>HAMBURGUERIA</small>NA BRASA</h1><p>Peça, acumule pontos e ganhe um Hambúrguer grátis!</p>
+  <div class="row" style="max-width:480px;margin:0 auto"><a class="btn y" href="#/cliente">Área do Cliente</a><a class="btn k" href="#/loja">Área da Loja</a></div></section>`;
+}
+
+/* ---------------- ÁREA DO CLIENTE ---------------- */
+let chan = null, liveOn = false;
+const buscar = async t => { const { data, error } = await sb.rpc('cliente_por_telefone', { p_tel: t }); if (error) throw error; return data && data[0]; };
+async function viewCliente() {
+  const tel = localStorage.getItem('nb_tel');
+  if (!tel) {
+    app.innerHTML = `${BACK}<div class="box"><h2>Meu cartão fidelidade</h2><label for="tel">Seu telefone com DDD</label><input id="tel" inputmode="tel" autocomplete="tel" placeholder="(61) 99999-9999"><button class="btn full" id="ent">Ver meu cartão</button></div>${await botoesWpp()}`;
+    const go = e => busy($('#ent'), async () => { const t = normTel($('#tel').value); if (t.length < 10 || t.length > 11) throw new Error('Digite o telefone com DDD, ex.: (61) 99999-9999');
+      if (!await buscar(t)) throw new Error('Telefone não cadastrado. Toque em "Quero me cadastrar".'); localStorage.setItem('nb_tel', t); viewCliente(); });
+    $('#ent').onclick = go; $('#tel').onkeydown = e => e.key === 'Enter' && go();
+    return;
+  }
+  const c = await buscar(tel);
+  if (!c) { localStorage.removeItem('nb_tel'); toast('Cadastro não encontrado.', 1); return viewCliente(); }
+  app.innerHTML = `${BACK}<div id="cw"></div>${await botoesWpp()}<button class="btn g full" id="sair" style="margin-top:10px">Sair</button>`;
+  const atual = c;
+  const draw = novo => { $('#cw').innerHTML = cartao(atual.carimbos, { nome: atual.primeiro_nome, live: liveOn, novo }) + stats(atual); };
+  draw();
+  $('#sair').onclick = () => { localStorage.removeItem('nb_tel'); route(); };
+  const aplicar = n => { const antes = atual.carimbos, res = atual.resgates; Object.assign(atual, n);
+    if (n.carimbos > antes) { draw(n.carimbos - 1); toast('Novo carimbo recebido! 🔥'); }
+    else if (n.resgates > res) { draw(); toast('Hambúrguer grátis resgatado. Bom apetite! 🍔'); }
+    else draw(); };
+  chan = sb.channel('cartao-' + c.codigo)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'cartoes_publicos', filter: `codigo=eq.${c.codigo}` },
+      p => p.eventType === 'DELETE' ? (localStorage.removeItem('nb_tel'), route()) : aplicar(p.new))
+    .subscribe(s => { liveOn = s === 'SUBSCRIBED'; const l = $('#live'); if (l) { l.className = 'live' + (liveOn ? '' : ' off'); l.textContent = '● ' + (liveOn ? 'AO VIVO' : 'reconectando…'); }
+      if (liveOn) buscar(tel).then(n => n && aplicar(n)).catch(() => {}); });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && location.hash === '#/cliente' && chan) { const t = localStorage.getItem('nb_tel'); t && route(); } });
+
+/* ---------------- ÁREA DA LOJA ---------------- */
+async function sessaoAdmin() { const { data: { session } } = await sb.auth.getSession(); if (!session) return null; const { data } = await sb.rpc('sou_admin'); return data ? session : false; }
+async function sairGestao() { await sb.auth.signOut(); location.hash = '#/'; }
+async function viewLogin() {
+  const { data: existe } = await sb.rpc('existe_admin');
+  app.innerHTML = `${BACK}<div class="box"><h2>${existe ? 'Entrar na gestão' : 'Primeiro acesso: criar administrador'}</h2>${existe ? '' : '<p class="muted">Ainda não há administrador. Defina o e-mail e a senha da gestão. Esta opção some depois do primeiro cadastro.</p>'}
+  <label for="em">E-mail</label><input id="em" type="email" autocomplete="username"><label for="pw">Senha</label><input id="pw" type="password" autocomplete="${existe ? 'current' : 'new'}-password">
+  <button class="btn full" id="go">${existe ? 'Entrar' : 'Criar administrador'}</button></div>`;
+  $('#go').onclick = e => busy(e.target, async () => {
+    const email = $('#em').value.trim(), password = $('#pw').value;
+    if (!email || password.length < 8) throw new Error('Informe o e-mail e uma senha com pelo menos 8 caracteres.');
+    if (existe) { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw new Error('E-mail ou senha incorretos.'); }
+    else { const { data, error } = await sb.auth.signUp({ email, password }); if (error) throw error;
+      if (!data.session) throw new Error('Confirme o e-mail que chegou na sua caixa e depois entre aqui.');
+      const r = await sb.rpc('reivindicar_primeiro_admin'); if (r.error) throw r.error; }
+    route();
+  });
+}
+async function viewSemPermissao() {
+  const { data: existe } = await sb.rpc('existe_admin');
+  app.innerHTML = `${BACK}<div class="box"><h2>${existe ? 'Acesso não autorizado' : 'Concluir primeiro acesso'}</h2><p>${existe ? 'Esta conta não tem permissão de gestão.' : 'Sua conta foi confirmada. Torne-se o administrador da loja.'}</p>
+  <div class="row">${existe ? '' : '<button class="btn" id="claim">Tornar-me administrador</button>'}<button class="btn k" id="out">Sair da gestão</button></div></div>`;
+  $('#out').onclick = sairGestao;
+  if (!existe) $('#claim').onclick = e => busy(e.target, async () => { const r = await sb.rpc('reivindicar_primeiro_admin'); if (r.error) throw r.error; route(); });
+}
+async function viewLoja(sub) {
+  const s = await sessaoAdmin();
+  if (s === null) return viewLogin();
+  if (s === false) return viewSemPermissao();
+  if (sub.startsWith('c/')) return viewFicha(sub.slice(2));
+  if (sub === 'config') return viewConfig();
+  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja/config">Configurações</a><button class="btn k back" id="out">Sair da gestão</button>
+  <div class="box"><h2>Clientes</h2><div class="row"><input id="q" placeholder="Buscar por nome ou telefone" aria-label="Buscar"><button class="btn" id="novo" style="flex:0 0 auto;margin:4px 0 12px">+ Cadastrar cliente</button></div><div id="lst" class="muted">Carregando…</div></div>`;
+  $('#out').onclick = sairGestao; $('#novo').onclick = () => formCliente();
+  const { data, error } = await sb.from('clientes').select('id,nome,telefone,carimbos,resgates').order('nome'); if (error) throw error;
+  const draw = () => { const q = $('#q').value.trim().toLowerCase(), qd = dig(q);
+    const l = data.filter(c => c.nome.toLowerCase().includes(q) || (qd && c.telefone.includes(qd)));
+    $('#lst').innerHTML = l.length ? `<p class="muted">${l.length} cliente(s)</p>` + l.map(c => `<a class="item" href="#/loja/c/${c.id}"><span><b>${esc(c.nome)}</b><br><small class="muted">${fTel(c.telefone)}</small></span><span><b>${c.carimbos}/10</b> 🔥</span></a>`).join('')
+      : `<p>${data.length ? 'Nenhum cliente encontrado para essa busca.' : 'Nenhum cliente ainda. Toque em "+ Cadastrar cliente".'}</p>`; };
+  $('#q').oninput = draw; draw();
+}
+function parseWpp(t) {
+  const g = re => { const m = t.match(re); return m ? m[1].trim() : ''; };
+  const r = { nome: g(/nome(?:\s+completo)?\s*(?::|-|é|e)\s*([^\n]+)/i), telefone: g(/(?:telefone|celular|whats(?:app)?|fone|tel)\s*[:\-]\s*([^\n]+)/i), endereco: g(/(?:endere[cç]o|end\.)\s*[:\-]\s*([^\n]+)/i) };
+  if (!r.telefone) { const m = t.match(/(\+?55[\s-]?)?\(?\d{2}\)?[\s-]?9?\d{4}[\s-]?\d{4}/); if (m) r.telefone = m[0]; }
+  const linhas = t.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!r.endereco) r.endereco = linhas.find(s => /^(rua|r\.|av\.?|avenida|quadra|qd\.?|conj|ch[aá]cara|setor|vila|travessa)\b/i.test(s)) || '';
+  if (!r.nome) r.nome = linhas.find(s => /^[A-Za-zÀ-ÿ' ]+$/.test(s) && s.split(/\s+/).length >= 2 && !/^(ol[aá]|bom|boa|oi)\b/i.test(s)) || '';
+  r.nome = r.nome.replace(/[.,;]+$/, '');
+  return r;
+}
+function formCliente(c) {
+  const m = modal(`<h3>${c ? 'Editar cliente' : 'Cadastrar cliente'}</h3>${c ? '' : `<details class="box" style="margin-top:0"><summary><b>Colar mensagem do WhatsApp</b></summary><textarea id="wm" rows="5" placeholder="Cole aqui a mensagem de cadastro"></textarea><button class="btn y full" id="ler">Preencher campos</button></details>`}
+  <label for="fn">Nome completo *</label><input id="fn" value="${esc(c?.nome)}"><label for="ft">Telefone *</label><input id="ft" inputmode="tel" value="${c ? fTel(c.telefone) : ''}">
+  <label for="fe">Endereço *</label><textarea id="fe" rows="2">${esc(c?.endereco)}</textarea><div class="row"><button class="btn g" id="cx">Cancelar</button><button class="btn" id="sv">Salvar</button></div>`);
+  const q = s => m.querySelector(s);
+  q('#cx').onclick = () => m.remove();
+  if (!c) q('#ler').onclick = () => { const r = parseWpp(q('#wm').value), achou = r.nome || r.telefone || r.endereco;
+    if (r.nome) q('#fn').value = r.nome; if (r.telefone) q('#ft').value = fTel(r.telefone); if (r.endereco) q('#fe').value = r.endereco;
+    toast(achou ? 'Campos preenchidos. Revise antes de salvar.' : 'Não encontrei nome, telefone ou endereço na mensagem.', !achou); };
+  q('#sv').onclick = e => busy(e.target, async () => {
+    const v = { nome: q('#fn').value.trim().replace(/\s+/g, ' '), telefone: normTel(q('#ft').value), endereco: q('#fe').value.trim() };
+    if (v.nome.split(' ').length < 2) throw new Error('Informe o nome completo (nome e sobrenome).');
+    if (v.telefone.length < 10 || v.telefone.length > 11) throw new Error('Telefone inválido. Use DDD + número.');
+    if (v.endereco.length < 3) throw new Error('Informe o endereço.');
+    const r = c ? await sb.from('clientes').update(v).eq('id', c.id) : await sb.from('clientes').insert(v);
+    if (r.error) throw new Error(r.error.code === '23505' ? 'Este telefone já está cadastrado.' : r.error.message);
+    m.remove(); toast(c ? 'Cliente atualizado!' : 'Cliente cadastrado!'); route();
+  });
+}
+async function viewFicha(id, novo) {
+  const [{ data: c, error }, { data: h }] = await Promise.all([
+    sb.from('clientes').select('*').eq('id', id).maybeSingle(),
+    sb.from('historico').select('*').eq('cliente_id', id).order('data', { ascending: false }).order('id', { ascending: false })]);
+  if (error || !c) { app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a><div class="box">Cliente não encontrado.</div>`; return; }
+  const T = { carimbo: 'Carimbo', desfazer: 'Desfazer', resgate: 'Resgate' };
+  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a>
+  <div class="box"><h2>${esc(c.nome)}</h2><p>📞 ${fTel(c.telefone)}<br>📍 ${esc(c.endereco)}</p><div class="row"><button class="btn g" id="ed">Editar</button><button class="btn g" id="del" style="color:#B42318">Excluir</button></div></div>
+  ${cartao(c.carimbos, { novo })}${stats(c)}
+  <div class="row" style="margin:14px 0"><button class="btn" id="cb" ${c.carimbos >= 10 ? 'disabled' : ''}>REGISTRAR PEDIDO E CARIMBAR</button><button class="btn ok" id="rs" ${c.carimbos < 10 ? 'disabled' : ''}>RESGATAR HAMBÚRGUER GRÁTIS</button><button class="btn g" id="un" ${c.carimbos < 1 ? 'disabled' : ''}>Desfazer último carimbo</button></div>
+  <div class="box"><h3>Histórico</h3><div class="tbl"><table><tr><th>Data e hora</th><th>Ação</th><th>Pedido</th><th>Valor</th><th>Carimbos</th></tr>
+  ${(h || []).map(x => `<tr${x.desfeito ? ' style="opacity:.55;text-decoration:line-through" title="Carimbo desfeito"' : ''}><td>${fDt(x.data)}</td><td>${T[x.tipo]}</td><td>${esc(x.descricao || '—')}</td><td>${fBRL(x.valor)}</td><td>${x.carimbos_apos}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Sem registros ainda.</td></tr>'}</table></div></div>`;
+  $('#ed').onclick = () => formCliente(c);
+  $('#del').onclick = async () => { if (!await confirmar('Excluir cliente?', `${esc(c.nome)} e todo o histórico serão apagados. Isso não pode ser desfeito.`, 'Excluir')) return;
+    const { error } = await sb.from('clientes').delete().eq('id', id); if (error) return toast(errMsg(error), 1); toast('Cliente excluído.'); location.hash = '#/loja'; };
+  $('#cb').onclick = () => { const m = modal(`<h3>Registrar pedido</h3><label for="pd">Descrição do pedido (opcional)</label><input id="pd" maxlength="300" placeholder="Ex.: 2 X-Brasa + refri"><label for="pv">Valor (opcional)</label><input id="pv" inputmode="decimal" placeholder="Ex.: 39,90"><div class="row"><button class="btn g" id="cx">Cancelar</button><button class="btn" id="ok">Confirmar e carimbar</button></div>`);
+    m.querySelector('#cx').onclick = () => m.remove();
+    m.querySelector('#ok').onclick = e => busy(e.target, async () => { const raw = m.querySelector('#pv').value.trim().replace(/\./g, '').replace(',', '.');
+      const valor = raw ? Number(raw) : null; if (raw && (isNaN(valor) || valor < 0)) throw new Error('Valor inválido. Ex.: 39,90');
+      const { data: n, error } = await sb.rpc('carimbar', { p_cliente: id, p_descricao: m.querySelector('#pd').value, p_valor: valor }); if (error) throw error;
+      m.remove(); toast('Carimbo registrado com sucesso!'); viewFicha(id, n - 1); }); };
+  $('#un').onclick = e => busy(e.target, async () => { if (!await confirmar('Desfazer último carimbo?', 'O registro original fica no histórico, marcado como desfeito.', 'Desfazer')) return;
+    const { error } = await sb.rpc('desfazer_carimbo', { p_cliente: id }); if (error) throw error; toast('Último carimbo desfeito.'); viewFicha(id); });
+  $('#rs').onclick = e => busy(e.target, async () => { if (!await confirmar('Resgatar hambúrguer grátis?', 'Serão descontados 10 carimbos deste cliente.', 'Resgatar')) return;
+    const { error } = await sb.rpc('resgatar', { p_cliente: id }); if (error) throw error; toast('Hambúrguer grátis resgatado! 🍔'); viewFicha(id); });
+}
+async function viewConfig() {
+  const n = await lojaWpp();
+  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a>
+  <div class="box"><h2>WhatsApp da loja</h2><p class="muted">Usado nos botões de cadastro e alteração de nome. Informe DDI + DDD + número.</p><label for="wz">WhatsApp</label><input id="wz" inputmode="tel" placeholder="55 61 99999-9999" value="${esc(n || '')}"><button class="btn" id="sw">Salvar WhatsApp</button></div>
+  <div class="box"><h2>Alterar senha</h2><label for="np">Nova senha</label><input id="np" type="password" autocomplete="new-password"><label for="np2">Repita a nova senha</label><input id="np2" type="password" autocomplete="new-password"><button class="btn" id="sp">Alterar senha</button></div>`;
+  $('#sw').onclick = e => busy(e.target, async () => { const w = dig($('#wz').value); if (w.length < 12 || w.length > 13) throw new Error('Use DDI + DDD + número, ex.: 55 61 99999-9999');
+    const { error } = await sb.from('configuracoes').update({ whatsapp: w, atualizado_em: new Date().toISOString() }).eq('id', 1); if (error) throw error; toast('WhatsApp salvo!'); });
+  $('#sp').onclick = e => busy(e.target, async () => { const p = $('#np').value; if (p.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.'); if (p !== $('#np2').value) throw new Error('As senhas não conferem.');
+    const { error } = await sb.auth.updateUser({ password: p }); if (error) throw error; $('#np').value = $('#np2').value = ''; toast('Senha alterada!'); });
+}
+
+/* ---------------- ROTEADOR ---------------- */
+async function route() {
+  if (chan) { sb.removeChannel(chan); chan = null; liveOn = false; }
+  if (!sb) { app.innerHTML = '<div class="box"><h2>Configuração pendente</h2><p>Defina SUPABASE_URL e SUPABASE_ANON_KEY (veja o README).</p></div>'; return; }
+  const h = location.hash.replace(/^#\/?/, '');
+  try { if (h === 'cliente') await viewCliente(); else if (h === 'loja' || h.startsWith('loja/')) await viewLoja(h.slice(5)); else viewHome(); }
+  catch (e) { toast(errMsg(e), 1); }
+}
+const th = localStorage.getItem('nb_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.documentElement.dataset.theme = th;
+$('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('nb_theme', t); };
+addEventListener('hashchange', route); route();
+</script>
+</body>
+</html>
