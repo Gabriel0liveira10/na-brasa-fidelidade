@@ -253,14 +253,7 @@ async function viewConfig() {
   const { data: cfg } = await sb.from('configuracoes').select('*').eq('id', 1).maybeSingle(); const n = cfg?.whatsapp;
   app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a>
   <div class="box"><h2>WhatsApp da loja</h2><p class="muted">Usado nos botões de cadastro e alteração de nome. Informe DDI + DDD + número.</p><label for="wz">WhatsApp</label><input id="wz" inputmode="tel" placeholder="55 61 99999-9999" value="${esc(n || '')}"><button class="btn" id="sw">Salvar WhatsApp</button></div>
-  <div class="box"><h2>Horário de abertura</h2><p class="muted">As mensagens só podem ser enviadas a partir da abertura, durante a janela abaixo (horário de Brasília).</p>
-  <div class="row"><div><label for="ha">Abertura</label><input id="ha" type="time" value="${String(cfg?.hora_abertura || '18:00').slice(0, 5)}"></div><div><label for="jm">Janela de disparo (minutos)</label><input id="jm" type="number" min="15" max="240" value="${cfg?.janela_min ?? 60}"></div></div>
-  <label>Dias de funcionamento</label><div class="row" style="margin:6px 0 12px">${DIAS.map((d, i) => `<label style="flex:0 0 auto"><input type="checkbox" class="dia" value="${i}" style="width:auto;margin:0 4px 0 0" ${(cfg?.dias_abertura || [0,1,2,3,4,5,6]).includes(i) ? 'checked' : ''}>${d}</label>`).join('')}</div>
-  <button class="btn" id="sh">Salvar horário</button></div>
   <div class="box"><h2>Alterar senha</h2><label for="np">Nova senha</label><input id="np" type="password" autocomplete="new-password"><label for="np2">Repita a nova senha</label><input id="np2" type="password" autocomplete="new-password"><button class="btn" id="sp">Alterar senha</button></div>`;
-  $('#sh').onclick = e => busy(e.target, async () => { const j = +$('#jm').value, dias = [...document.querySelectorAll('.dia:checked')].map(x => +x.value);
-    if (!$('#ha').value || !(j >= 15 && j <= 240)) throw new Error('Informe a abertura e uma janela entre 15 e 240 minutos.'); if (!dias.length) throw new Error('Marque ao menos um dia de funcionamento.');
-    const { error } = await sb.from('configuracoes').update({ hora_abertura: $('#ha').value, janela_min: j, dias_abertura: dias, atualizado_em: new Date().toISOString() }).eq('id', 1); if (error) throw error; toast('Horário salvo!'); });
   $('#sw').onclick = e => busy(e.target, async () => { const w = dig($('#wz').value); if (w.length < 12 || w.length > 13) throw new Error('Use DDI + DDD + número, ex.: 55 61 99999-9999');
     const { error } = await sb.from('configuracoes').update({ whatsapp: w, atualizado_em: new Date().toISOString() }).eq('id', 1); if (error) throw error; toast('WhatsApp salvo!'); });
   $('#sp').onclick = e => busy(e.target, async () => { const p = $('#np').value; if (p.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.'); if (p !== $('#np2').value) throw new Error('As senhas não conferem.');
@@ -290,8 +283,8 @@ async function viewMsg() {
   const flyerPor = { promo: null, carimbos: null }, sel = new Set();
   let tipo = 'promo', flyers = [], flyerBlob = null, fila = [], filaTotal = 0;
   const NOME_TIPO = { promo: 'promoção', carimbos: 'lembrete' };
-  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a><a class="btn g back" href="#/loja/config">Horário de abertura</a>
-  <p class="live${s.aberta ? '' : ' off'}">● ${s.aberta ? `Disparos liberados até ${s.fim}` : `Disparos fechados agora. Liberados das ${s.inicio} às ${s.fim}, nos dias de funcionamento.`} · envios ilimitados de promoção e lembrete</p>
+  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a>
+  <p class="live">● Disparos liberados a qualquer hora · envios ilimitados de promoção e lembrete</p>
   <div class="msgs"><div class="box"><h2>Mensagem</h2>
     <div class="tabs2"><button class="btn" data-t="promo">🔥 Promoção</button><button class="btn g" data-t="carimbos">🎟️ Lembrete de carimbos</button></div>
     <div id="mecbox" class="box" style="background:var(--bg);margin:0 0 12px"><label for="mdia">Mecânica do dia</label>
