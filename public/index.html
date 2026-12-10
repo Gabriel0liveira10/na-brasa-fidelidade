@@ -269,7 +269,7 @@ async function viewConfig() {
 
 /* ---------------- MENSAGENS ---------------- */
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const preencher = (t, c, mec = '') => t.replace(/\{mecanica\}/g, mec).replace(/\{nome\}/g, c.nome.split(' ')[0]).replace(/\{carimbos\}/g, c.carimbos).replace(/\{faltam\}/g, Math.max(0, 10 - c.carimbos)).replace(/\{link\}/g, location.origin + '/#/cliente');
+const preencher = (t, c, mec = '') => (mec ? t.replace(/\{mecanica\}/g, mec) : t.replace(/^.*\{mecanica\}.*(\n|$)/gm, '')).replace(/\{nome\}/g, c.nome.split(' ')[0]).replace(/\{carimbos\}/g, c.carimbos).replace(/\{faltam\}/g, Math.max(0, 10 - c.carimbos)).replace(/\{link\}/g, location.origin + '/#/cliente');
 const pubMidia = p => sb.storage.from('midia').getPublicUrl(p).data.publicUrl;
 const pngDe = url => new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous';
   i.onload = () => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); c.toBlob(b => b ? res(b) : rej(new Error('Falha ao copiar')), 'image/png'); };
@@ -283,14 +283,15 @@ async function viewMsg() {
   if (e3) throw new Error('Rode os arquivos 04_mensagens_flyers.sql e 05_mensagens_tipos.sql no Supabase para ativar esta tela.');
   const s = st[0], hojeDow = new Date(s.hoje + 'T12:00:00').getDay();
   const { data: env } = await sb.from('envios').select('cliente_id,tipo').eq('dia', s.hoje);
-  const feitos = { promo: new Set(), carimbos: new Set() }; (env || []).forEach(x => feitos[x.tipo || 'promo']?.add(x.cliente_id));
+  const feitos = { promo: new Map(), carimbos: new Map() }, marcar = (t, id) => feitos[t].set(id, (feitos[t].get(id) || 0) + 1);
+  (env || []).forEach(x => { const t = x.tipo || 'promo'; if (feitos[t]) marcar(t, x.cliente_id); });
   const textos = { promo: cfg.msg_promo || '', carimbos: cfg.msg_carimbos || '' };
   const mecs = Array.isArray(cfg.mecanicas) ? [...cfg.mecanicas] : ['', '', '', '', '', '', ''];
   const flyerPor = { promo: null, carimbos: null }, sel = new Set();
   let tipo = 'promo', flyers = [], flyerBlob = null, fila = [], filaTotal = 0;
   const NOME_TIPO = { promo: 'promoção', carimbos: 'lembrete' };
   app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a><a class="btn g back" href="#/loja/config">Horário de abertura</a>
-  <p class="live${s.aberta ? '' : ' off'}">● ${s.aberta ? `Disparos liberados até ${s.fim}` : `Disparos fechados agora. Liberados das ${s.inicio} às ${s.fim}, nos dias de funcionamento.`} · por dia, cada cliente recebe no máximo 1 promoção e 1 lembrete de carimbos</p>
+  <p class="live${s.aberta ? '' : ' off'}">● ${s.aberta ? `Disparos liberados até ${s.fim}` : `Disparos fechados agora. Liberados das ${s.inicio} às ${s.fim}, nos dias de funcionamento.`} · envios ilimitados de promoção e lembrete</p>
   <div class="msgs"><div class="box"><h2>Mensagem</h2>
     <div class="tabs2"><button class="btn" data-t="promo">🔥 Promoção</button><button class="btn g" data-t="carimbos">🎟️ Lembrete de carimbos</button></div>
     <div id="mecbox" class="box" style="background:var(--bg);margin:0 0 12px"><label for="mdia">Mecânica do dia</label>
@@ -310,7 +311,7 @@ async function viewMsg() {
     <button class="btn" id="envsel" disabled>Enviar para selecionados</button></div>
     <div id="ml"></div></div></div>`;
   const montar = c => preencher($('#tx').value, c, mecs[hojeDow] || '');
-  const pode = c => c.aceita_promocoes && !feitos[tipo].has(c.id);
+  const pode = c => c.aceita_promocoes;
   const prever = () => { const ex = cl[0] || { nome: 'Cliente Exemplo', carimbos: 7 }, fl = flyerPor[tipo];
     $('#prev').innerHTML = `<div class="bolha">${fl ? `<img src="${pubMidia(fl)}" alt="Flyer">` : ''}${esc(montar(ex))}</div><small class="muted">Exemplo com ${esc(ex.nome.split(' ')[0])} · ${tipo === 'promo' ? `mecânica de ${DIAS_LONGOS[hojeDow]}` : 'lembrete de carimbos'}</small>`;
     const d = $('#dlf'); if (fl) { d.href = pubMidia(fl) + '?download='; d.style.opacity = ''; } else { d.removeAttribute('href'); d.style.opacity = .45; } };
@@ -348,12 +349,11 @@ async function viewMsg() {
       || (f === 'meio' && c.carimbos >= 1 && c.carimbos <= 7) || (f === 'quase' && c.carimbos >= 8 && c.carimbos < 10) || (f === 'completo' && c.carimbos === 10)
       || (f === 'sumidos' && (!c.ultimo_carimbo || new Date(c.ultimo_carimbo) < lim)))); };
   const draw = () => { const l = visiveis(), nome = NOME_TIPO[tipo];
-    $('#ml').innerHTML = `<p class="muted">${l.length} cliente(s) · ${l.filter(pode).length} pode(m) receber ${nome} hoje</p>` + (l.map(c => `<div class="item">
+    $('#ml').innerHTML = `<p class="muted">${l.length} cliente(s) · ${l.filter(pode).length} pode(m) receber ${nome}</p>` + (l.map(c => `<div class="item">
       ${pode(c) ? `<input type="checkbox" class="ck" data-s="${c.id}" ${sel.has(c.id) ? 'checked' : ''} aria-label="Selecionar ${esc(c.nome)}">` : '<span style="width:32px;flex:0 0 auto"></span>'}
       <span style="flex:1"><b>${esc(c.nome)}</b><br><small class="muted">${fTel(c.telefone)} · ${c.carimbos}/10 · faltam ${10 - c.carimbos} · último: ${fData(c.ultimo_carimbo)}</small>
-      <br><small class="muted">${feitos.promo.has(c.id) ? '✓ promoção hoje ' : ''}${feitos.carimbos.has(c.id) ? '✓ lembrete hoje' : ''}</small></span>
-      ${!c.aceita_promocoes ? '<small class="muted">Não aceita mensagens</small>' : feitos[tipo].has(c.id) ? `<small class="muted">✓ ${nome} enviado(a)</small>`
-        : `<span class="acoes"><button class="btn" data-id="${c.id}" ${s.aberta ? '' : 'disabled'}>Enviar</button>${podeCompartilhar() ? `<button class="btn g" data-sh="${c.id}" title="Enviar foto + texto juntos" ${s.aberta ? '' : 'disabled'}>📤</button>` : ''}</span>`}</div>`).join('') || '<p>Nenhum cliente neste filtro.</p>');
+      <br><small class="muted">${feitos.promo.get(c.id) ? `✓ promoção hoje (${feitos.promo.get(c.id)}x) ` : ''}${feitos.carimbos.get(c.id) ? `✓ lembrete hoje (${feitos.carimbos.get(c.id)}x)` : ''}</small></span>
+      ${!c.aceita_promocoes ? '<small class="muted">Não aceita mensagens</small>' : `<span class="acoes"><button class="btn" data-id="${c.id}" ${s.aberta ? '' : 'disabled'}>Enviar</button>${podeCompartilhar() ? `<button class="btn g" data-sh="${c.id}" title="Enviar foto + texto juntos" ${s.aberta ? '' : 'disabled'}>📤</button>` : ''}</span>`}</div>`).join('') || '<p>Nenhum cliente neste filtro.</p>');
     $('#ml').querySelectorAll('[data-s]').forEach(k => k.onchange = () => { k.checked ? sel.add(k.dataset.s) : sel.delete(k.dataset.s); contar(); });
     $('#ml').querySelectorAll('[data-id]').forEach(b => b.onclick = () => enviar(cl.find(c => c.id === b.dataset.id)));
     $('#ml').querySelectorAll('[data-sh]').forEach(b => b.onclick = () => compartilhar(cl.find(c => c.id === b.dataset.sh)));
@@ -373,17 +373,17 @@ async function viewMsg() {
     const { error } = await sb.rpc('registrar_envio', { p_cliente: c.id, p_texto: txt + (fl ? `\n[flyer: ${fl}]` : ''), p_tipo: tipo });
     if (error) { if (w) w.close(); toast(errMsg(error), 1); return false; }
     const url = `https://wa.me/55${c.telefone}?text=${encodeURIComponent(txt)}`; if (w) w.location = url; else location.href = url;
-    feitos[tipo].add(c.id); sel.delete(c.id); draw();
+    marcar(tipo, c.id); sel.delete(c.id); draw();
     toast(!fl ? 'Conversa aberta com o texto pronto. Toque em enviar.' : copiou ? 'Foto copiada! Na conversa, cole (Ctrl+V): o texto vira a legenda. Envie.' : 'Conversa aberta. Anexe o flyer (Baixar flyer) e envie.');
     return true;
   };
   const compartilhar = async c => {
-    if (!s.aberta || !pode(c)) return toast('Fora do horário ou cliente já recebeu hoje.', 1);
+    if (!s.aberta || !pode(c)) return toast('Fora do horário de disparo ou cliente não aceita mensagens.', 1);
     const txt = montar(c), fl = flyerPor[tipo];
     try { await navigator.share({ files: [new File([flyerBlob], 'na-brasa.png', { type: 'image/png' })], text: txt }); }
     catch (e) { if (e.name !== 'AbortError') toast('Não consegui abrir o compartilhamento. Use o botão Enviar.', 1); return; }
     const { error } = await sb.rpc('registrar_envio', { p_cliente: c.id, p_texto: txt + `\n[flyer: ${fl}]`, p_tipo: tipo });
-    if (error) return toast(errMsg(error), 1); feitos[tipo].add(c.id); sel.delete(c.id); draw();
+    if (error) return toast(errMsg(error), 1); marcar(tipo, c.id); sel.delete(c.id); draw();
   };
   $('#fl').onchange = draw; $('#cq').oninput = draw; draw(); prever(); carregarFlyers();
 }
