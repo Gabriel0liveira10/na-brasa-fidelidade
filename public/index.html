@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cartão Fidelidade · Na Brasa Brazlândia</title>
+<title>Cartão Fidelidade · Na Brasa Brazilândia</title>
 <meta name="theme-color" content="#B5121B">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,6 +59,7 @@ summary{cursor:pointer;padding:6px 0}
 </style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script src="estudio.js"></script>
 </head>
 <body>
 <header><a class="brand" href="#/"><span id="hlogo"></span>NA BRASA</a><button id="theme" aria-label="Alternar modo claro/escuro">🌓</button></header>
@@ -70,7 +71,7 @@ const $ = s => document.querySelector(s), app = $('#app');
 const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3c5 12 19 18 19 35a19 19 0 0 1-38 0c0-10 5-15 9-19 1 6 4 9 7 10-3-10 0-19 3-26z" fill="#FFC20E"/><path d="M33 29c2 6 9 9 9 18a10 10 0 0 1-20 0c0-5 3-8 5-10 1 3 2 5 4 6-1-5 0-10 2-14z" fill="#E8531A"/></svg>`;
 const STAMP = `<svg viewBox="0 0 64 64" aria-label="Carimbo Na Brasa"><path d="M32 6c4 10 15 15 15 29a15 15 0 0 1-30 0c0-8 4-12 7-15 1 5 3 7 6 8-2-8 0-16 2-22z" fill="#C8161D"/><text x="32" y="60" text-anchor="middle" font-family="Anton,Impact" font-size="11" fill="#C8161D">NA BRASA</text></svg>`;
 $('#hlogo').innerHTML = LOGO;
-const MSG_CAD = 'Olá! Quero participar do programa de fidelidade da Na Brasa Brazlândia. Como faço meu cadastro?';
+const MSG_CAD = 'Olá! Quero participar do programa de fidelidade da Na Brasa Brazilândia. Como faço meu cadastro?';
 const MSG_NOME = 'Olá! Gostaria de solicitar a alteração do meu nome no cartão fidelidade.';
 const BACK = `<a class="btn g back" href="#/">← Início</a>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -106,7 +107,7 @@ async function botoesWpp() {
 /* ---------------- TELA INICIAL ---------------- */
 function viewHome() {
   app.innerHTML = `<section class="hero">${LOGO}<h1><small>HAMBURGUERIA</small>NA BRASA</h1><p>Peça, acumule pontos e ganhe um Hambúrguer grátis!</p>
-  <div class="row" style="max-width:480px;margin:0 auto"><a class="btn y" href="https://hamburguerianabrasa.com.br/" target="_blank" rel="noopener noreferrer">🍔 Fazer pedido / Cardápio ↗</a><a class="btn y" href="#/cliente">Área do Cliente</a><a class="btn k" href="#/loja">Área da Loja</a></div></section>`;
+  <div class="row" style="max-width:480px;margin:0 auto"><a class="btn y" href="#/cliente">Área do Cliente</a><a class="btn k" href="#/loja">Área da Loja</a></div></section>`;
 }
 
 /* ---------------- ÁREA DO CLIENTE ---------------- */
@@ -172,7 +173,8 @@ async function viewLoja(sub) {
   if (sub.startsWith('c/')) return viewFicha(sub.slice(2));
   if (sub === 'config') return viewConfig();
   if (sub === 'msg') return viewMsg();
-  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja/msg">Mensagens</a><a class="btn g back" href="#/loja/config">Configurações</a><button class="btn k back" id="out">Sair da gestão</button>
+  if (sub === 'estudio' || sub.startsWith('estudio/')) return viewEstudio(sub.slice(8));
+  app.innerHTML = `${BACK}<a class="btn y back" href="#/loja/estudio">Estúdio de Artes</a><a class="btn g back" href="#/loja/msg">Mensagens</a><a class="btn g back" href="#/loja/config">Configurações</a><button class="btn k back" id="out">Sair da gestão</button>
   <div class="box"><h2>Clientes</h2><div class="row"><input id="q" placeholder="Buscar por nome ou telefone" aria-label="Buscar"><button class="btn" id="novo" style="flex:0 0 auto;margin:4px 0 12px">+ Cadastrar cliente</button></div><div id="lst" class="muted">Carregando…</div></div>`;
   $('#out').onclick = sairGestao; $('#novo').onclick = () => formCliente();
   const { data, error } = await sb.from('clientes').select('id,nome,telefone,carimbos,resgates').order('nome'); if (error) throw error;
@@ -239,7 +241,7 @@ async function viewFicha(id, novo) {
 }
 async function viewConfig() {
   const { data: cfg } = await sb.from('configuracoes').select('*').eq('id', 1).maybeSingle(); const n = cfg?.whatsapp;
-  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a><a class="btn y back" href="https://hamburguerianabrasa.com.br/" target="_blank" rel="noopener noreferrer">🍔 Pedidos / Cardápio ↗</a>
+  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a>
   <div class="box"><h2>WhatsApp da loja</h2><p class="muted">Usado nos botões de cadastro e alteração de nome. Informe DDI + DDD + número.</p><label for="wz">WhatsApp</label><input id="wz" inputmode="tel" placeholder="55 61 99999-9999" value="${esc(n || '')}"><button class="btn" id="sw">Salvar WhatsApp</button></div>
   <div class="box"><h2>Horário de abertura</h2><p class="muted">As mensagens só podem ser enviadas a partir da abertura, durante a janela abaixo (horário de Brasília).</p>
   <div class="row"><div><label for="ha">Abertura</label><input id="ha" type="time" value="${String(cfg?.hora_abertura || '18:00').slice(0, 5)}"></div><div><label for="jm">Janela de disparo (minutos)</label><input id="jm" type="number" min="15" max="240" value="${cfg?.janela_min ?? 60}"></div></div>
@@ -265,7 +267,7 @@ async function viewMsg() {
   const s = st[0];
   const { data: env } = await sb.from('envios').select('cliente_id').eq('dia', s.hoje);
   const feitos = new Set((env || []).map(x => x.cliente_id));
-  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a><a class="btn g back" href="#/loja/config">Horário de abertura</a><a class="btn y back" href="https://hamburguerianabrasa.com.br/" target="_blank" rel="noopener noreferrer">🍔 Pedidos / Cardápio ↗</a>
+  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a><a class="btn g back" href="#/loja/config">Horário de abertura</a>
   <div class="box"><h2>Mensagens</h2><p class="live${s.aberta ? '' : ' off'}">● ${s.aberta ? `Disparos liberados até ${s.fim}` : `Disparos fechados agora. Liberados das ${s.inicio} às ${s.fim}, nos dias de funcionamento.`}</p>
   <p class="muted">Cada cliente recebe no máximo 1 mensagem por dia. Use {nome}, {carimbos}, {faltam} e {link} no texto.</p>
   <textarea id="tx" rows="6">${esc(cfg?.msg_promo)}</textarea><button class="btn g" id="stx">Salvar texto</button></div>
@@ -296,76 +298,5 @@ document.documentElement.dataset.theme = th;
 $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('nb_theme', t); };
 addEventListener('hashchange', route); route();
 </script>
-
-<!-- BOTÃO FLUTUANTE WHATSAPP -->
-<a
-  href="https://wa.me/5561993709608?text=Ol%C3%A1%2C%20Gostaria%20de%20realizar%20meu%20pedido%2C%20quero%20o%20Card%C3%A1pio."
-  target="_blank"
-  rel="noopener noreferrer"
-  aria-label="Pedir pelo WhatsApp"
-  class="whatsapp-float"
->
-  <svg xmlns="http://www.w3.org/2000/svg"
-       width="25" height="25"
-       viewBox="0 0 24 24"
-       fill="currentColor">
-    <path d="M20.52 3.48A11.8 11.8 0 0 0 12.1 0C5.57 0 .25 5.32.25 11.85c0 2.09.55 4.13 1.59 5.93L.15 24l6.37-1.67a11.8 11.8 0 0 0 5.57 1.41h.01c6.53 0 11.85-5.32 11.85-11.85a11.8 11.8 0 0 0-3.43-8.41ZM12.1 21.73a9.85 9.85 0 0 1-5.02-1.37l-.36-.21-3.78.99 1.01-3.69-.23-.38a9.83 9.83 0 1 1 8.38 4.66Zm5.4-7.36c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.48-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.09 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/>
-  </svg>
-</a>
-
-<!-- INSTAGRAM -->
-<a
-  href="https://www.instagram.com/nabrasa_braz/"
-  target="_blank"
-  rel="noopener noreferrer"
-  aria-label="Instagram Na Brasa"
-  class="instagram-float"
->
-  <svg xmlns="http://www.w3.org/2000/svg"
-       width="23" height="23"
-       viewBox="0 0 24 24"
-       fill="none" stroke="currentColor"
-       stroke-width="2" stroke-linecap="round"
-       stroke-linejoin="round">
-    <rect x="3" y="3" width="18" height="18" rx="5"/>
-    <circle cx="12" cy="12" r="4"/>
-    <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/>
-  </svg>
-</a>
-
-<style>
-.whatsapp-float,
-.instagram-float {
-  position: fixed;
-  right: 18px;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  text-decoration: none;
-  z-index: 9999;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.22);
-  transition: transform 0.2s ease;
-}
-
-.whatsapp-float {
-  bottom: 76px;
-  background: #25D366;
-}
-
-.instagram-float {
-  bottom: 18px;
-  background: linear-gradient(45deg,
-    #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5);
-}
-
-.whatsapp-float:hover,
-.instagram-float:hover {
-  transform: scale(1.1);
-}
-</style>
 </body>
 </html>
