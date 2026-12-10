@@ -26,7 +26,7 @@ h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px
 .back{margin:0 6px 12px 0}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
 label{font-weight:600;font-size:14px}
-input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font:16px Archivo,sans-serif;margin:4px 0 12px}
+input,textarea{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font:16px Archivo,sans-serif;margin:4px 0 12px}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 170px}
 .muted{color:var(--muted)}
 .hero{text-align:center;padding:36px 16px 28px;border-radius:22px;color:#fff;background:radial-gradient(120% 90% at 50% 100%,#F04A1A 0,#C8161D 35%,#5E070B 100%);overflow:hidden}
@@ -58,7 +58,7 @@ input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1.5px so
 summary{cursor:pointer;padding:6px 0}
 </style>
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
 <header><a class="brand" href="#/"><span id="hlogo"></span>NA BRASA</a><button id="theme" aria-label="Alternar modo claro/escuro">🌓</button></header>
@@ -118,7 +118,7 @@ async function viewCliente() {
     app.innerHTML = `${BACK}<div class="box"><h2>Meu cartão fidelidade</h2><label for="tel">Seu telefone com DDD</label><input id="tel" inputmode="tel" autocomplete="tel" placeholder="(61) 99999-9999"><button class="btn full" id="ent">Ver meu cartão</button></div>${await botoesWpp()}`;
     const go = e => busy($('#ent'), async () => { const t = normTel($('#tel').value); if (t.length < 10 || t.length > 11) throw new Error('Digite o telefone com DDD, ex.: (61) 99999-9999');
       if (!await buscar(t)) throw new Error('Telefone não cadastrado. Toque em "Quero me cadastrar".'); localStorage.setItem('nb_tel', t); viewCliente(); });
-    $('#ent').onclick = go; $('#tel').onkeydown = e => { if (e.key === 'Enter') go(); };
+    $('#ent').onclick = go; $('#tel').onkeydown = e => e.key === 'Enter' && go();
     return;
   }
   const c = await buscar(tel);
@@ -171,8 +171,7 @@ async function viewLoja(sub) {
   if (s === false) return viewSemPermissao();
   if (sub.startsWith('c/')) return viewFicha(sub.slice(2));
   if (sub === 'config') return viewConfig();
-  if (sub === 'msg') return viewMsg();
-  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja/msg">Mensagens</a><a class="btn g back" href="#/loja/config">Configurações</a><button class="btn k back" id="out">Sair da gestão</button>
+  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja/config">Configurações</a><button class="btn k back" id="out">Sair da gestão</button>
   <div class="box"><h2>Clientes</h2><div class="row"><input id="q" placeholder="Buscar por nome ou telefone" aria-label="Buscar"><button class="btn" id="novo" style="flex:0 0 auto;margin:4px 0 12px">+ Cadastrar cliente</button></div><div id="lst" class="muted">Carregando…</div></div>`;
   $('#out').onclick = sairGestao; $('#novo').onclick = () => formCliente();
   const { data, error } = await sb.from('clientes').select('id,nome,telefone,carimbos,resgates').order('nome'); if (error) throw error;
@@ -195,14 +194,14 @@ function parseWpp(t) {
 function formCliente(c) {
   const m = modal(`<h3>${c ? 'Editar cliente' : 'Cadastrar cliente'}</h3>${c ? '' : `<details class="box" style="margin-top:0"><summary><b>Colar mensagem do WhatsApp</b></summary><textarea id="wm" rows="5" placeholder="Cole aqui a mensagem de cadastro"></textarea><button class="btn y full" id="ler">Preencher campos</button></details>`}
   <label for="fn">Nome completo *</label><input id="fn" value="${esc(c?.nome)}"><label for="ft">Telefone *</label><input id="ft" inputmode="tel" value="${c ? fTel(c.telefone) : ''}">
-  <label for="fe">Endereço *</label><textarea id="fe" rows="2">${esc(c?.endereco)}</textarea><label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="fp" style="width:auto;margin:0" ${c && c.aceita_promocoes === false ? '' : 'checked'}>Aceita receber promoções pelo WhatsApp</label><div class="row"><button class="btn g" id="cx">Cancelar</button><button class="btn" id="sv">Salvar</button></div>`);
+  <label for="fe">Endereço *</label><textarea id="fe" rows="2">${esc(c?.endereco)}</textarea><div class="row"><button class="btn g" id="cx">Cancelar</button><button class="btn" id="sv">Salvar</button></div>`);
   const q = s => m.querySelector(s);
   q('#cx').onclick = () => m.remove();
   if (!c) q('#ler').onclick = () => { const r = parseWpp(q('#wm').value), achou = r.nome || r.telefone || r.endereco;
     if (r.nome) q('#fn').value = r.nome; if (r.telefone) q('#ft').value = fTel(r.telefone); if (r.endereco) q('#fe').value = r.endereco;
     toast(achou ? 'Campos preenchidos. Revise antes de salvar.' : 'Não encontrei nome, telefone ou endereço na mensagem.', !achou); };
   q('#sv').onclick = e => busy(e.target, async () => {
-    const v = { nome: q('#fn').value.trim().replace(/\s+/g, ' '), telefone: normTel(q('#ft').value), endereco: q('#fe').value.trim(), aceita_promocoes: q('#fp').checked };
+    const v = { nome: q('#fn').value.trim().replace(/\s+/g, ' '), telefone: normTel(q('#ft').value), endereco: q('#fe').value.trim() };
     if (v.nome.split(' ').length < 2) throw new Error('Informe o nome completo (nome e sobrenome).');
     if (v.telefone.length < 10 || v.telefone.length > 11) throw new Error('Telefone inválido. Use DDD + número.');
     if (v.endereco.length < 3) throw new Error('Informe o endereço.');
@@ -238,49 +237,14 @@ async function viewFicha(id, novo) {
     const { error } = await sb.rpc('resgatar', { p_cliente: id }); if (error) throw error; toast('Hambúrguer grátis resgatado! 🍔'); viewFicha(id); });
 }
 async function viewConfig() {
-  const { data: cfg } = await sb.from('configuracoes').select('*').eq('id', 1).maybeSingle(); const n = cfg?.whatsapp;
+  const n = await lojaWpp();
   app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a>
   <div class="box"><h2>WhatsApp da loja</h2><p class="muted">Usado nos botões de cadastro e alteração de nome. Informe DDI + DDD + número.</p><label for="wz">WhatsApp</label><input id="wz" inputmode="tel" placeholder="55 61 99999-9999" value="${esc(n || '')}"><button class="btn" id="sw">Salvar WhatsApp</button></div>
-  <div class="box"><h2>Horário de abertura</h2><p class="muted">As mensagens só podem ser enviadas a partir da abertura, durante a janela abaixo (horário de Brasília).</p>
-  <div class="row"><div><label for="ha">Abertura</label><input id="ha" type="time" value="${String(cfg?.hora_abertura || '18:00').slice(0, 5)}"></div><div><label for="jm">Janela de disparo (minutos)</label><input id="jm" type="number" min="15" max="240" value="${cfg?.janela_min ?? 60}"></div></div>
-  <label>Dias de funcionamento</label><div class="row" style="margin:6px 0 12px">${DIAS.map((d, i) => `<label style="flex:0 0 auto"><input type="checkbox" class="dia" value="${i}" style="width:auto;margin:0 4px 0 0" ${(cfg?.dias_abertura || [0,1,2,3,4,5,6]).includes(i) ? 'checked' : ''}>${d}</label>`).join('')}</div>
-  <button class="btn" id="sh">Salvar horário</button></div>
   <div class="box"><h2>Alterar senha</h2><label for="np">Nova senha</label><input id="np" type="password" autocomplete="new-password"><label for="np2">Repita a nova senha</label><input id="np2" type="password" autocomplete="new-password"><button class="btn" id="sp">Alterar senha</button></div>`;
-  $('#sh').onclick = e => busy(e.target, async () => { const j = +$('#jm').value, dias = [...document.querySelectorAll('.dia:checked')].map(x => +x.value);
-    if (!$('#ha').value || !(j >= 15 && j <= 240)) throw new Error('Informe a abertura e uma janela entre 15 e 240 minutos.'); if (!dias.length) throw new Error('Marque ao menos um dia de funcionamento.');
-    const { error } = await sb.from('configuracoes').update({ hora_abertura: $('#ha').value, janela_min: j, dias_abertura: dias, atualizado_em: new Date().toISOString() }).eq('id', 1); if (error) throw error; toast('Horário salvo!'); });
   $('#sw').onclick = e => busy(e.target, async () => { const w = dig($('#wz').value); if (w.length < 12 || w.length > 13) throw new Error('Use DDI + DDD + número, ex.: 55 61 99999-9999');
     const { error } = await sb.from('configuracoes').update({ whatsapp: w, atualizado_em: new Date().toISOString() }).eq('id', 1); if (error) throw error; toast('WhatsApp salvo!'); });
   $('#sp').onclick = e => busy(e.target, async () => { const p = $('#np').value; if (p.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.'); if (p !== $('#np2').value) throw new Error('As senhas não conferem.');
     const { error } = await sb.auth.updateUser({ password: p }); if (error) throw error; $('#np').value = $('#np2').value = ''; toast('Senha alterada!'); });
-}
-
-/* ---------------- MENSAGENS ---------------- */
-const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const preencher = (t, c) => t.replace(/\{nome\}/g, c.nome.split(' ')[0]).replace(/\{carimbos\}/g, c.carimbos).replace(/\{faltam\}/g, Math.max(0, 10 - c.carimbos)).replace(/\{link\}/g, location.origin);
-async function viewMsg() {
-  const [{ data: st, error: e1 }, { data: cfg }, { data: cl, error: e2 }] = await Promise.all([sb.rpc('status_disparo'), sb.from('configuracoes').select('msg_promo').eq('id', 1).maybeSingle(),
-    sb.from('clientes').select('id,nome,telefone,carimbos,ultimo_carimbo,aceita_promocoes').order('nome')]);
-  if (e1 || e2) throw (e1 || e2);
-  const s = st[0];
-  const { data: env } = await sb.from('envios').select('cliente_id').eq('dia', s.hoje);
-  const feitos = new Set((env || []).map(x => x.cliente_id));
-  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a><a class="btn g back" href="#/loja/config">Horário de abertura</a>
-  <div class="box"><h2>Mensagens</h2><p class="live${s.aberta ? '' : ' off'}">● ${s.aberta ? `Disparos liberados até ${s.fim}` : `Disparos fechados agora. Liberados das ${s.inicio} às ${s.fim}, nos dias de funcionamento.`}</p>
-  <p class="muted">Cada cliente recebe no máximo 1 mensagem por dia. Use {nome}, {carimbos}, {faltam} e {link} no texto.</p>
-  <textarea id="tx" rows="6">${esc(cfg?.msg_promo)}</textarea><button class="btn g" id="stx">Salvar texto</button></div>
-  <div class="box"><label for="fl">Enviar para</label><select id="fl"><option value="todos">Todos que aceitam promoções</option><option value="quase">Quase lá (8 ou 9 carimbos)</option><option value="completo">Cartão completo (10 carimbos)</option><option value="sumidos">Sumidos (30+ dias sem carimbo)</option></select><div id="ml"></div></div>`;
-  $('#stx').onclick = e => busy(e.target, async () => { const { error } = await sb.from('configuracoes').update({ msg_promo: $('#tx').value, atualizado_em: new Date().toISOString() }).eq('id', 1); if (error) throw error; toast('Texto salvo!'); });
-  const draw = () => { const f = $('#fl').value, lim = Date.now() - 30 * 864e5;
-    const l = cl.filter(c => c.aceita_promocoes && (f === 'todos' || (f === 'quase' && c.carimbos >= 8 && c.carimbos < 10) || (f === 'completo' && c.carimbos === 10) || (f === 'sumidos' && (!c.ultimo_carimbo || new Date(c.ultimo_carimbo) < lim))));
-    $('#ml').innerHTML = `<p class="muted">${l.filter(c => !feitos.has(c.id)).length} para enviar hoje</p>` + (l.map(c => `<div class="item"><span><b>${esc(c.nome)}</b><br><small class="muted">${c.carimbos}/10 carimbos</small></span>${feitos.has(c.id) ? '<span class="muted">✓ Enviado hoje</span>' : `<button class="btn" data-id="${c.id}" ${s.aberta ? '' : 'disabled'}>Enviar</button>`}</div>`).join('') || '<p>Nenhum cliente neste filtro.</p>');
-    $('#ml').querySelectorAll('[data-id]').forEach(b => b.onclick = () => enviar(b, cl.find(c => c.id === b.dataset.id))); };
-  const enviar = async (b, c) => { const txt = preencher($('#tx').value, c), w = window.open('', '_blank'); b.disabled = true;
-    const { error } = await sb.rpc('registrar_envio', { p_cliente: c.id, p_texto: txt });
-    if (error) { if (w) w.close(); b.disabled = false; return toast(errMsg(error), 1); }
-    const url = `https://wa.me/55${c.telefone}?text=${encodeURIComponent(txt)}`; if (w) w.location = url; else location.href = url;
-    feitos.add(c.id); draw(); toast('Mensagem pronta. Confirme o envio no WhatsApp.'); };
-  $('#fl').onchange = draw; draw();
 }
 
 /* ---------------- ROTEADOR ---------------- */
