@@ -367,5 +367,50 @@ addEventListener('hashchange', route); route();
   transform: scale(1.1);
 }
 </style>
+
+<style>
+/* FUNDO ANIMADO NA BRASA */
+
+body {
+  background: #090909 !important;
+  position: relative;
+  isolation: isolate;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image: url("fundo-brasa.png");
+  background-size: 300% 300%;
+  background-position: 0% 0%;
+  background-repeat: no-repeat;
+
+  opacity: 0.22;
+  animation: fundoBrasa 9s steps(1) infinite;
+}
+
+@keyframes fundoBrasa {
+  0%       { background-position: 0% 0%; }
+  11.11%   { background-position: 50% 0%; }
+  22.22%   { background-position: 100% 0%; }
+  33.33%   { background-position: 0% 50%; }
+  44.44%   { background-position: 50% 50%; }
+  55.55%   { background-position: 100% 50%; }
+  66.66%   { background-position: 0% 100%; }
+  77.77%   { background-position: 50% 100%; }
+  88.88%   { background-position: 100% 100%; }
+  100%     { background-position: 0% 0%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+</style>
 </body>
 </html>
