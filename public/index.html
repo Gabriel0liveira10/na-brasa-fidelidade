@@ -40,11 +40,14 @@ input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1.5px so
 .cartao .lema{font-weight:800;margin:6px 0 0}
 .slots{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(6px,2vw,14px);margin-top:14px}
 .slot{aspect-ratio:1;border:2.5px dashed #C9B08C;border-radius:50%;display:grid;place-items:center;font:clamp(14px,4vw,20px) Anton,sans-serif;color:#C9B08C}
-.slot.on{border:3px double var(--red);background:rgba(200,22,29,.09);transform:rotate(-8deg)}
-.slot.on svg{width:70%}
+.slot.on{position:relative;border:2px solid #fff;background:radial-gradient(circle at 50% 36%,#E8352A 0,#C8161D 55%,#7E0A0F 100%);box-shadow:0 0 0 1.5px var(--red),0 7px 14px -5px rgba(126,10,15,.6);transform:rotate(-8deg);perspective:240px}
+.slot.on svg{width:68%;transform-style:preserve-3d;filter:drop-shadow(0 2px 2px rgba(60,0,0,.4));animation:gira3 3.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.45s)}
+.slot.on::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,206,80,.6),rgba(255,150,40,.15) 55%,transparent 72%);mix-blend-mode:screen;opacity:0;animation:pisca 2.8s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.37s)}
+@keyframes gira3{0%,100%{transform:rotateY(-36deg) rotateX(4deg)}50%{transform:rotateY(36deg) rotateX(-3deg)}}
+@keyframes pisca{0%,38%,100%{opacity:0}50%{opacity:1}62%{opacity:.15}72%{opacity:.8}}
 .slot.new{animation:stamp .75s cubic-bezier(.2,1.5,.4,1)}
 @keyframes stamp{0%{transform:scale(2.8) rotate(-35deg);opacity:0}55%{transform:scale(.82) rotate(-5deg);opacity:1}75%{transform:scale(1.06) rotate(-9deg)}100%{transform:scale(1) rotate(-8deg)}}
-@media (prefers-reduced-motion:reduce){.slot.new{animation:none}}
+@media (prefers-reduced-motion:reduce){.slot.new,.slot.on svg,.slot.on::after{animation:none}.slot.on::after{opacity:0}}
 .live{font-weight:800;font-size:13px;color:var(--ok)}.live.off{color:var(--muted)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px}
@@ -127,7 +130,7 @@ const C = window.APP_CONFIG;
 const sb = C && C.url ? supabase.createClient(C.url, C.anonKey) : null;
 const $ = s => document.querySelector(s), app = $('#app');
 const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3c5 12 19 18 19 35a19 19 0 0 1-38 0c0-10 5-15 9-19 1 6 4 9 7 10-3-10 0-19 3-26z" fill="#FFC20E"/><path d="M33 29c2 6 9 9 9 18a10 10 0 0 1-20 0c0-5 3-8 5-10 1 3 2 5 4 6-1-5 0-10 2-14z" fill="#E8531A"/></svg>`;
-const STAMP = `<svg viewBox="0 0 64 64" aria-label="Carimbo Na Brasa"><path d="M32 6c4 10 15 15 15 29a15 15 0 0 1-30 0c0-8 4-12 7-15 1 5 3 7 6 8-2-8 0-16 2-22z" fill="#C8161D"/><text x="32" y="60" text-anchor="middle" font-family="Anton,Impact" font-size="11" fill="#C8161D">NA BRASA</text></svg>`;
+const STAMP = `<svg viewBox="0 0 64 64" aria-label="Carimbo Na Brasa"><g stroke="#fff" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"><path d="M32 3c5 12 19 18 19 35a19 19 0 0 1-38 0c0-10 5-15 9-19 1 6 4 9 7 10-3-10 0-19 3-26z" fill="#FFC20E"/><path d="M33 29c2 6 9 9 9 18a10 10 0 0 1-20 0c0-5 3-8 5-10 1 3 2 5 4 6-1-5 0-10 2-14z" fill="#E8531A"/></g></svg>`;
 $('#hlogo').innerHTML = LOGO;
 const MSG_CAD = 'Olá! Quero participar do programa de fidelidade da Na Brasa Brazlândia. Como faço meu cadastro?';
 const MSG_NOME = 'Olá! Gostaria de solicitar a alteração do meu nome no cartão fidelidade.';
@@ -149,7 +152,7 @@ function confirmar(titulo, texto, ok = 'Confirmar') {
 async function busy(btn, fn) { const t = btn.innerHTML; btn.disabled = true; btn.innerHTML = 'Aguarde…'; try { return await fn(); } catch (e) { toast(errMsg(e), 1); } finally { if (btn.isConnected) { btn.disabled = false; btn.innerHTML = t; } } }
 
 function cartao(n, o = {}) {
-  let s = ''; for (let i = 0; i < 10; i++) s += `<div class="slot${i < n ? ' on' : ''}${i === o.novo ? ' new' : ''}">${i < n ? STAMP : i + 1}</div>`;
+  let s = ''; for (let i = 0; i < 10; i++) s += `<div class="slot${i < n ? ' on' : ''}${i === o.novo ? ' new' : ''}" style="--i:${i}">${i < n ? STAMP : i + 1}</div>`;
   return `<div class="cartao"><div class="ctop"><span class="cbrand">${LOGO}NA BRASA</span>${o.live !== undefined ? `<span id="live" class="live${o.live ? '' : ' off'}">● ${o.live ? 'AO VIVO' : 'conectando…'}</span>` : ''}</div>
   ${o.nome ? `<h2>Olá, ${esc(o.nome)}!</h2>` : ''}<p class="lema">Peça, acumule pontos e ganhe um Hambúrguer grátis!</p><div class="slots">${s}</div></div>`;
 }
