@@ -239,7 +239,7 @@ async function viewFicha(id, novo) {
 }
 async function viewConfig() {
   const { data: cfg } = await sb.from('configuracoes').select('*').eq('id', 1).maybeSingle(); const n = cfg?.whatsapp;
-  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a>
+  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a><a class="btn y back" href="https://hamburguerianabrasa.com.br/" target="_blank" rel="noopener noreferrer">🍔 Pedidos / Cardápio ↗</a>
   <div class="box"><h2>WhatsApp da loja</h2><p class="muted">Usado nos botões de cadastro e alteração de nome. Informe DDI + DDD + número.</p><label for="wz">WhatsApp</label><input id="wz" inputmode="tel" placeholder="55 61 99999-9999" value="${esc(n || '')}"><button class="btn" id="sw">Salvar WhatsApp</button></div>
   <div class="box"><h2>Horário de abertura</h2><p class="muted">As mensagens só podem ser enviadas a partir da abertura, durante a janela abaixo (horário de Brasília).</p>
   <div class="row"><div><label for="ha">Abertura</label><input id="ha" type="time" value="${String(cfg?.hora_abertura || '18:00').slice(0, 5)}"></div><div><label for="jm">Janela de disparo (minutos)</label><input id="jm" type="number" min="15" max="240" value="${cfg?.janela_min ?? 60}"></div></div>
@@ -265,7 +265,7 @@ async function viewMsg() {
   const s = st[0];
   const { data: env } = await sb.from('envios').select('cliente_id').eq('dia', s.hoje);
   const feitos = new Set((env || []).map(x => x.cliente_id));
-  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a><a class="btn g back" href="#/loja/config">Horário de abertura</a>
+  app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a><a class="btn g back" href="#/loja/config">Horário de abertura</a><a class="btn y back" href="https://hamburguerianabrasa.com.br/" target="_blank" rel="noopener noreferrer">🍔 Pedidos / Cardápio ↗</a>
   <div class="box"><h2>Mensagens</h2><p class="live${s.aberta ? '' : ' off'}">● ${s.aberta ? `Disparos liberados até ${s.fim}` : `Disparos fechados agora. Liberados das ${s.inicio} às ${s.fim}, nos dias de funcionamento.`}</p>
   <p class="muted">Cada cliente recebe no máximo 1 mensagem por dia. Use {nome}, {carimbos}, {faltam} e {link} no texto.</p>
   <textarea id="tx" rows="6">${esc(cfg?.msg_promo)}</textarea><button class="btn g" id="stx">Salvar texto</button></div>
