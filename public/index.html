@@ -56,6 +56,24 @@ input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1.5px so
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ok);color:#fff;padding:13px 20px;border-radius:12px;font-weight:800;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw}
 .toast.err{background:#B42318}
 summary{cursor:pointer;padding:6px 0}
+/* ---- Fundo animado da tela inicial ---- */
+.hero{position:relative;isolation:isolate;min-height:min(86vh,780px);min-height:min(86svh,780px);display:flex;flex-direction:column;justify-content:center;background:#3a0507}
+.hero>*:not(.fx){position:relative;z-index:3}
+.hero .fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hero .fx img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;transform:scale(1.12)}
+.hero .fx img.on{opacity:1}.hero .fx img.kb{animation:kb 8.5s ease-out forwards}
+@keyframes kb{from{transform:scale(1.2) translate(1.5%,1.2%)}to{transform:scale(1.04) translate(-1%,-1%)}}
+.hero .veu{z-index:1;background:radial-gradient(120% 70% at 50% 100%,rgba(240,74,26,.35),transparent 60%),linear-gradient(180deg,rgba(25,3,4,.72) 0%,rgba(70,6,9,.62) 45%,rgba(18,2,3,.93) 100%)}
+.hero canvas.fx{z-index:2;width:100%;height:100%}
+.hero h1,.hero p{text-shadow:0 3px 18px rgba(0,0,0,.6)}
+.logo3d{display:inline-block;perspective:700px;animation:flut 4.5s ease-in-out infinite}
+.logo3d svg{width:clamp(84px,14vw,118px)!important;transform-style:preserve-3d;animation:gira 7s ease-in-out infinite,brilho 2.4s ease-in-out infinite}
+@keyframes gira{0%,100%{transform:rotateY(-24deg) rotateX(6deg)}50%{transform:rotateY(24deg) rotateX(-4deg)}}
+@keyframes flut{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes brilho{0%,100%{filter:drop-shadow(1px 1px 0 #c4600f) drop-shadow(1px 1px 0 #a94c0b) drop-shadow(1px 1px 0 #8c3a08) drop-shadow(2px 3px 0 #5e2604) drop-shadow(0 0 18px rgba(255,160,40,.55))}
+50%{filter:drop-shadow(1px 1px 0 #c4600f) drop-shadow(1px 1px 0 #a94c0b) drop-shadow(1px 1px 0 #8c3a08) drop-shadow(2px 3px 0 #5e2604) drop-shadow(0 0 34px rgba(255,190,60,.9))}}
+.hero .mini{position:absolute;z-index:2;opacity:.22;pointer-events:none;animation:flut 7s ease-in-out infinite}.hero .mini svg{width:100%}
+@media (prefers-reduced-motion:reduce){.hero .fx img.kb,.logo3d,.logo3d svg,.hero .mini{animation:none}}
 main:has(.msgs){max-width:1200px}.msgs{display:grid;gap:14px;align-items:start}@media(min-width:900px){.msgs{grid-template-columns:1fr 1fr}.msgs>.box{margin:0}}
 .fila{position:sticky;top:0;z-index:2;background:var(--yel);color:#1A1210;border-radius:12px;padding:10px;margin-bottom:10px}
 .item .ck{width:22px;height:22px;margin:0 10px 0 0;flex:0 0 auto}.item .acoes{display:flex;gap:6px;flex:0 0 auto}
@@ -115,9 +133,42 @@ async function botoesWpp() {
 }
 
 /* ---------------- TELA INICIAL ---------------- */
+const CLD = 'https://res.cloudinary.com/dcsail6rn/image/upload/';
+const FUNDOS_CLD = ['v1780845150/supremo_simples_c3jwtp.webp', 'v1780845372/eno_gxpaxb.webp', 'v1780844752/smash_triplo_i9g53r.webp',
+  'v1780845058/especial_simples_vuug6d.webp', 'v1780845325/frango_supremo_simples_fjjy22.webp', 'v1780844939/classico_simples_wb24ri.webp'];
+let fxParar = null;
 function viewHome() {
-  app.innerHTML = `<section class="hero">${LOGO}<h1><small>HAMBURGUERIA</small>NA BRASA</h1><p>Peça, acumule pontos e ganhe um Hambúrguer grátis!</p>
-  <div style="max-width:480px;margin:0 auto"><a class="btn full" style="background:#fff;color:var(--red);margin-bottom:10px;font-size:17px" href="https://www.hamburguerianabrasa.com.br/" target="_blank" rel="noopener">🍔 Ver cardápio e fazer pedido</a><div class="row"><a class="btn y" href="#/cliente">Área do Cliente</a><a class="btn k" href="#/loja">Área da Loja</a></div></div></section>`;
+  const w = Math.min(2000, Math.round(Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2) / 100) * 100);
+  const fundos = [CLD + `w_${w},q_auto,f_auto/` + FUNDOS_CLD[0], 'hero-burger.avif', ...FUNDOS_CLD.slice(1).map(x => CLD + `w_${w},q_auto,f_auto/` + x)];
+  const minis = [[6, 14, 34, 0], [88, 10, 26, 1.5], [10, 78, 24, 3], [86, 72, 38, 2.2], [50, 6, 20, 4]];
+  app.innerHTML = `<section class="hero"><div class="fx">${fundos.map((u, i) => `<img alt="" decoding="async" data-src="${u}"${i < 2 ? ` src="${u}"` : ''}${i ? '' : ' class="on kb"'}>`).join('')}</div>
+  <div class="fx veu"></div><canvas class="fx" id="brasas" aria-hidden="true"></canvas>
+  ${minis.map(([x, y, t, d]) => `<span class="mini" style="left:${x}%;top:${y}%;width:${t}px;animation-delay:-${d}s" aria-hidden="true">${LOGO}</span>`).join('')}
+  <span class="logo3d">${LOGO}</span><h1><small>HAMBURGUERIA</small>NA BRASA</h1><p>Peça, acumule pontos e ganhe um Hambúrguer grátis!</p>
+  <div style="max-width:480px;width:100%;margin:0 auto"><a class="btn full" style="background:#fff;color:var(--red);margin-bottom:10px;font-size:17px" href="https://www.hamburguerianabrasa.com.br/" target="_blank" rel="noopener">🍔 Ver cardápio e fazer pedido</a><div class="row"><a class="btn y" href="#/cliente">Área do Cliente</a><a class="btn k" href="#/loja">Área da Loja</a></div></div></section>`;
+  fxParar = iniciarFx();
+}
+function iniciarFx() {
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const imgs = [...document.querySelectorAll('.hero .fx img')]; let i = 0, timer = null, raf = null;
+  imgs.forEach(im => im.onerror = () => { im.dataset.ruim = 1; im.classList.remove('on'); });
+  const prox = k => { for (let n = 1; n <= imgs.length; n++) { const j = (k + n) % imgs.length; if (!imgs[j].dataset.ruim) return j; } return k; };
+  const carregar = k => { const im = imgs[k]; if (im && !im.getAttribute('src')) im.src = im.dataset.src; };
+  if (!reduz) timer = setInterval(() => { const n = prox(i); if (n === i) return; carregar(prox(n));
+    const velha = imgs[i]; velha.classList.remove('on'); setTimeout(() => velha.classList.remove('kb'), 1700);
+    imgs[n].classList.add('on', 'kb'); i = n; }, 6000);
+  const cv = $('#brasas'), cx = cv.getContext('2d'); let W = 0, H = 0;
+  const tam = () => { const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
+  const nova = y => ({ x: Math.random() * W, y: y ?? H + 10, r: .7 + Math.random() * 2.2, vy: .35 + Math.random() * 1.1, vx: (Math.random() - .5) * .4, f: Math.random() * 6.28, g: 120 + Math.random() * 100 });
+  tam(); const ps = Array.from({ length: innerWidth < 700 ? 38 : 75 }, () => nova(Math.random() * H));
+  const quadro = () => { cx.clearRect(0, 0, W, H); cx.globalCompositeOperation = 'lighter';
+    for (const p of ps) { if (!reduz) { p.y -= p.vy; p.f += .03; p.x += p.vx + Math.sin(p.f) * .35; if (p.y < -12) Object.assign(p, nova()); }
+      const a = Math.max(0, Math.min(1, p.y / H)) * .9, R = p.r * 4, gr = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
+      gr.addColorStop(0, `rgba(255,${p.g | 0},60,${a})`); gr.addColorStop(.35, `rgba(255,90,20,${a * .5})`); gr.addColorStop(1, 'rgba(255,60,0,0)');
+      cx.fillStyle = gr; cx.beginPath(); cx.arc(p.x, p.y, R, 0, 6.283); cx.fill(); }
+    if (!reduz) raf = requestAnimationFrame(quadro); };
+  quadro(); addEventListener('resize', tam);
+  return () => { clearInterval(timer); cancelAnimationFrame(raf); removeEventListener('resize', tam); };
 }
 
 /* ---------------- ÁREA DO CLIENTE ---------------- */
@@ -383,6 +434,7 @@ async function viewMsg() {
 
 /* ---------------- ROTEADOR ---------------- */
 async function route() {
+  if (fxParar) { fxParar(); fxParar = null; }
   if (chan) { sb.removeChannel(chan); chan = null; liveOn = false; }
   if (!sb) { app.innerHTML = '<div class="box"><h2>Configuração pendente</h2><p>Defina SUPABASE_URL e SUPABASE_ANON_KEY (veja o README).</p></div>'; return; }
   const h = location.hash.replace(/^#\/?/, '');
