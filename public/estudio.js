@@ -19,7 +19,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .mrow img{width:64px;height:64px;object-fit:cover;border-radius:8px}.mrow input,.mrow select{margin:2px 0}
 </style>`);
 
-const urlMidia = p => p ? sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl : '';
+const SEM_FOTO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#f3e7d6"/><text x="50" y="48" font-size="26" text-anchor="middle">📷</text><text x="50" y="70" font-size="9" text-anchor="middle" fill="#6e5f55" font-family="sans-serif">sem foto</text></svg>');
+const externa = p => /^https?:\/\//.test(p || '');
+const urlMidia = p => !p ? SEM_FOTO : externa(p) ? p : sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+const doStorage = l => l.filter(x => x && !externa(x));
 const precoNum = s => { s = String(s ?? '').replace(/R\$|\s/g, ''); if (!s) return null;
   if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const v = Number(s);
   if (!isFinite(v) || v < 0) throw new Error('Preço inválido. Use o formato 29,90.'); return Math.round(v * 100) / 100; };
@@ -81,24 +84,34 @@ function verProduto(p) {
 }
 
 /* --------------------------- CADASTRO ÚNICO --------------------------- */
-function formProduto(p) {
+const lerOpcoes = t => t.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 40).map(l => { const [nome, pr] = l.split('|').map(x => x.trim());
+  if (!nome) throw new Error('Há uma opção sem nome.'); return { nome: nome.slice(0, 60), preco: pr ? precoNum(pr) : null }; });
+const SELOS = ['Premium', '🔥 NOVIDADE', '🏷️ MAIS POPULAR', '🧌 MOOOONSTRO', 'Super Especial', 'Muuuito Recheio'];
+function formProduto(p, depois = viewEstudio, catPadrao) {
   const m = modal(`<h3>${p ? 'Editar produto' : 'Novo produto'}</h3>
   ${p ? `<img class="thumb" style="border-radius:12px;margin-bottom:8px" src="${urlMidia(p.foto_path)}" alt="">` : ''}
-  <label for="ff">Foto ${p ? '(só se quiser substituir)' : '*'}</label><input type="file" id="ff" accept="image/jpeg,image/png,image/webp">
+  <label for="ff">Foto ${p ? (p.foto_path ? '(só se quiser substituir)' : '(este produto ainda está sem foto)') : '*'}</label><input type="file" id="ff" accept="image/jpeg,image/png,image/webp">
   <label for="fnm">Nome *</label><input id="fnm" value="${esc(p?.nome)}">
-  <label for="fct">Categoria *</label><select id="fct">${CATS.map(c => `<option${p?.categoria === c ? ' selected' : ''}>${c}</option>`).join('')}</select>
+  <label for="fct">Categoria *</label><select id="fct">${CATS.map(c => `<option${(p?.categoria || catPadrao) === c ? ' selected' : ''}>${c}</option>`).join('')}</select>
   <label for="fds">Descrição</label><textarea id="fds" rows="2">${esc(p?.descricao)}</textarea>
   <div class="row"><div><label for="fpr">Preço normal</label><input id="fpr" inputmode="decimal" placeholder="29,90" value="${precoTxt(p?.preco)}"></div>
   <div><label for="fpp">Preço promocional</label><input id="fpp" inputmode="decimal" placeholder="19,90" value="${precoTxt(p?.preco_promo)}"></div></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="fap" style="width:auto;margin:0" ${p?.a_partir ? 'checked' : ''}>Mostrar “a partir de” antes do preço</label>
   <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="fdp" style="width:auto;margin:0" ${p && !p.disponivel ? '' : 'checked'}>Disponível no cardápio</label>
+  <label for="fsl">Selos (separados por vírgula, até 5)</label><input id="fsl" value="${esc((p?.selos || []).join(', '))}" placeholder="Premium, 🔥 NOVIDADE">
+  <label for="fop">Sabores / opções (um por linha, opcional)</label>
+  <textarea id="fop" rows="4" placeholder="Coca-Cola&#10;Guaraná&#10;Duplo | 29,99   ← use | para um preço diferente">${esc((p?.opcoes || []).map(o => o.preco != null ? `${o.nome} | ${precoTxt(o.preco)}` : o.nome).join('\n'))}</textarea>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px">${SELOS.map(x => `<button type="button" class="btn g" data-selo="${esc(x)}" style="padding:6px 10px;font-size:12px">+ ${esc(x)}</button>`).join('')}</div>
   <div class="row"><button class="btn g" id="fcx">Cancelar</button><button class="btn" id="fsv">Salvar</button></div>`);
   const q = s => m.querySelector(s);
   q('#ff').onchange = () => { const f = q('#ff').files[0]; if (f && !q('#fnm').value) { q('#fnm').value = nomeDoArquivo(f.name); q('#fct').value = sugerirCat(f.name, q('#fct').value); } };
+  m.querySelectorAll('[data-selo]').forEach(b => b.onclick = () => { const l = q('#fsl').value.split(',').map(x => x.trim()).filter(Boolean); if (!l.includes(b.dataset.selo)) l.push(b.dataset.selo); q('#fsl').value = l.join(', '); });
   q('#fcx').onclick = () => m.remove();
   q('#fsv').onclick = e => busy(e.target, async () => {
     const f = q('#ff').files[0];
     const v = { nome: q('#fnm').value.trim().replace(/\s+/g, ' '), categoria: q('#fct').value, descricao: q('#fds').value.trim() || null,
-      preco: precoNum(q('#fpr').value), preco_promo: precoNum(q('#fpp').value), disponivel: q('#fdp').checked };
+      preco: precoNum(q('#fpr').value), preco_promo: precoNum(q('#fpp').value), disponivel: q('#fdp').checked,
+      a_partir: q('#fap').checked, opcoes: lerOpcoes(q('#fop').value), selos: q('#fsl').value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 5) };
     if (v.nome.length < 2) throw new Error('Informe o nome do produto.');
     if (!p && !f) throw new Error('Escolha a foto do produto.');
     if (v.preco != null && v.preco_promo != null && v.preco_promo >= v.preco) throw new Error('O preço promocional precisa ser menor que o normal.');
@@ -108,19 +121,19 @@ function formProduto(p) {
       const { data: dup } = await sb.from('produtos').select('id,nome').eq('hash', v.hash).maybeSingle();
       if (dup && dup.id !== p?.id) throw new Error(`Essa foto já está cadastrada em "${dup.nome}".`);
       v.foto_path = await enviarFoto(f);
-      if (p) { antigos = [p.foto_path, p.png_path].filter(Boolean); v.png_path = null; }
+      if (p) { antigos = doStorage([p.foto_path, p.png_path]); v.png_path = null; }
     }
     const r = p ? await sb.from('produtos').update(v).eq('id', p.id) : await sb.from('produtos').insert(v);
     if (r.error) { if (v.foto_path) await sb.storage.from(BUCKET).remove([v.foto_path]); throw r.error; }
     if (antigos.length) await sb.storage.from(BUCKET).remove(antigos);
-    m.remove(); toast(p ? 'Produto atualizado!' : 'Produto cadastrado!'); viewEstudio();
+    m.remove(); toast(p ? 'Produto atualizado!' : 'Produto cadastrado!'); depois();
   });
 }
-async function excluirProduto(p) {
+async function excluirProduto(p, depois = viewEstudio) {
   if (!await confirmar('Excluir produto?', `"${esc(p.nome)}" e suas fotos serão apagados da biblioteca.`, 'Excluir')) return;
   const { error } = await sb.from('produtos').delete().eq('id', p.id); if (error) return toast(errMsg(error), 1);
-  await sb.storage.from(BUCKET).remove([p.foto_path, p.png_path].filter(Boolean));
-  toast('Produto excluído.'); viewEstudio();
+  const rm = doStorage([p.foto_path, p.png_path]); if (rm.length) await sb.storage.from(BUCKET).remove(rm);
+  toast('Produto excluído.'); depois();
 }
 
 /* ---------------------------- ENVIO EM MASSA ---------------------------- */
