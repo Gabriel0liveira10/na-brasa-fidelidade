@@ -112,7 +112,7 @@ main:has(.msgs){max-width:1200px}.msgs{display:grid;gap:14px;align-items:start}@
 .mc{display:grid;grid-template-columns:96px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0}
 .mc img{width:96px;height:96px;border-radius:10px;object-fit:cover}.mc h3{margin:0;font-size:19px}.mc p{margin:4px 0 8px;font-size:14px}
 .mcp{display:flex;justify-content:space-between;align-items:center;gap:8px}.mcp b{color:var(--red);font-size:17px}.mcp small{font-weight:600;color:var(--muted)}.mcp .btn{padding:8px 16px}
-.selos span{display:inline-block;background:var(--yel);color:#1A1210;font:800 11px Archivo,sans-serif;border-radius:6px;padding:2px 6px;margin:0 4px 4px 0}.mc.ind{opacity:.55}.madm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.madm .btn{padding:6px 10px;font-size:12px;flex:0 0 auto}.mc.ind.adm{opacity:.8}
+.selos span{display:inline-block;background:var(--yel);color:#1A1210;font:800 11px Archivo,sans-serif;border-radius:6px;padding:2px 6px;margin:0 4px 4px 0}.mc.ind{opacity:.55}.opc{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}.opc span{border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:12px;background:var(--bg)}.opc b{color:var(--red)}.madm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.madm .btn{padding:6px 10px;font-size:12px;flex:0 0 auto}.mc.ind.adm{opacity:.8}
 @media(min-width:760px){.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
 .fila{position:sticky;top:0;z-index:2;background:var(--yel);color:#1A1210;border-radius:12px;padding:10px;margin-bottom:10px}
 .item .ck{width:22px;height:22px;margin:0 10px 0 0;flex:0 0 auto}.item .acoes{display:flex;gap:6px;flex:0 0 auto}
@@ -181,7 +181,7 @@ function viewHome() {
 
 /* ---------------- CARDÁPIO (dados da Biblioteca do Estúdio) ---------------- */
 async function viewCardapio(admin = false) {
-  const cols = admin ? '*' : 'id,nome,categoria,descricao,preco,preco_promo,foto_path,png_path,disponivel,selos,a_partir,ordem';
+  const cols = admin ? '*' : 'id,nome,categoria,descricao,preco,preco_promo,foto_path,png_path,disponivel,selos,a_partir,ordem,opcoes';
   const [{ data, error }, n] = await Promise.all([sb.from('produtos').select(cols).order('ordem').order('criado_em'), lojaWpp()]);
   if (error) throw new Error(admin ? 'Não consegui carregar o cardápio: ' + errMsg(error) + ' (rode o 10_cardapio_ordem.sql)' : 'Cardápio indisponível no momento.');
   const recarregar = () => viewCardapio(admin);
@@ -190,15 +190,20 @@ async function viewCardapio(admin = false) {
   const preco = p => p.preco == null && p.preco_promo == null ? '<small>sem preço</small>' : p.preco_promo != null ? `${p.preco != null ? `<s class="muted">${fBRL(p.preco)}</s> ` : ''}${fBRL(p.preco_promo)}` : fBRL(p.preco);
   const card = p => `<article class="mc${p.disponivel ? '' : ' ind'}${admin ? ' adm' : ''}"><img loading="lazy" src="${urlMidia(p.png_path || p.foto_path)}" alt="${esc(p.nome)}"><div>
     <div class="selos">${(p.selos || []).map(x => `<span>${esc(x)}</span>`).join('')}</div><h3>${esc(p.nome)}</h3><p class="muted">${esc(p.descricao || '')}</p>
+    ${(p.opcoes || []).length ? `<div class="opc">${p.opcoes.map(o => `<span>${esc(o.nome)}${o.preco != null ? ` <b>${fBRL(o.preco)}</b>` : ''}</span>`).join('')}</div>` : ''}
     <div class="mcp"><b>${p.a_partir ? '<small>a partir de</small> ' : ''}${preco(p)}</b>${!p.disponivel ? '<span class="muted">Indisponível</span>'
-      : n && !admin ? `<a class="btn y" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent('Olá! Quero pedir: ' + p.nome)}">Pedir</a>` : ''}</div>
+      : n && !admin ? ((p.opcoes || []).length ? `<button class="btn y" data-pd="${p.id}">Pedir</button>` : `<a class="btn y" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent('Olá! Quero pedir: ' + p.nome)}">Pedir</a>`) : ''}</div>
     ${admin ? `<div class="madm"><button class="btn" data-ed="${p.id}">✏️ Editar</button><button class="btn g" data-dp="${p.id}">${p.disponivel ? '⏸️ Indisponível' : '▶️ Disponível'}</button>
       <button class="btn g" data-up="${p.id}" aria-label="Subir">↑</button><button class="btn g" data-dn="${p.id}" aria-label="Descer">↓</button><button class="btn g" data-rm="${p.id}" aria-label="Excluir">🗑️</button></div>` : ''}</div></article>`;
-  app.innerHTML = `${BACK}${admin ? '<a class="btn g back" href="#/loja">Gestão</a><a class="btn g back" href="#/cardapio" target="_blank" rel="noopener">👁️ Ver como cliente</a>' : ''}
-  <h1 style="font-size:34px;margin-bottom:0">🎄 Cardápio na brasa${admin ? ' · edição' : ''}</h1><p class="muted" style="margin-top:4px">${admin ? 'Tudo o que você mudar aqui aparece na hora para os clientes.' : '…com um toque de Natal.'}</p>
+  app.innerHTML = `${BACK}${admin ? '<a class="btn g back" href="#/loja">Gestão</a><a class="btn g back" href="#/loja/estudio">🖼️ Galeria</a><a class="btn g back" href="https://www.hamburguerianabrasa.com.br/" target="_blank" rel="noopener">👁️ Ver como cliente</a>' : ''}
+  <h1 style="font-size:34px;margin-bottom:0">${admin ? 'Estúdio de Artes · Itens do cardápio' : '🎄 Cardápio na brasa'}</h1><p class="muted" style="margin-top:4px">${admin ? 'Produtos, fotos, preços, selos e sabores usados nas artes e mensagens. Só a gestão vê esta tela.' : '…com um toque de Natal.'}</p>
   <nav class="mnav">${SEC.map(([, t], k) => `<button class="btn g" data-k="${k}">${t}</button>`).join('')}</nav>
   ${SEC.map(([c, t], k) => `<section class="msec" id="sec${k}"><h2>${t}</h2>${admin ? `<button class="btn y" data-nv="${esc(c)}">+ Adicionar em ${t.replace(/^\S+ /, '')}</button>` : ''}<div class="mgrid">${data.filter(p => p.categoria === c).map(card).join('')}</div></section>`).join('')}`;
   document.querySelectorAll('.mnav [data-k]').forEach(b => b.onclick = () => $('#sec' + b.dataset.k).scrollIntoView({ behavior: 'smooth' }));
+  document.querySelectorAll('[data-pd]').forEach(b => b.onclick = () => { const p = data.find(x => x.id === b.dataset.pd);
+    const m = modal(`<h3>${esc(p.nome)}</h3><p class="muted">Escolha o sabor ou a opção:</p>${p.opcoes.map(o => `<a class="item" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(`Olá! Quero pedir: ${p.nome} (${o.nome})`)}"><span><b>${esc(o.nome)}</b></span><span>${o.preco != null ? fBRL(o.preco) : ''} ›</span></a>`).join('')}
+      <button class="btn g full" style="margin-top:12px" data-x>Fechar</button>`);
+    m.querySelector('[data-x]').onclick = () => m.remove(); m.querySelectorAll('a').forEach(a => a.addEventListener('click', () => m.remove())); });
   if (!admin) return;
   const P = id => data.find(p => p.id === id);
   const mover = async (p, d) => { const l = data.filter(x => x.categoria === p.categoria), k = l.indexOf(p), j = k + d; if (j < 0 || j >= l.length) return;
@@ -346,9 +351,10 @@ async function viewLoja(sub) {
   if (sub.startsWith('c/')) return viewFicha(sub.slice(2));
   if (sub === 'config') return viewConfig();
   if (sub === 'msg') return viewMsg();
-  if (sub === 'cardapio') return viewCardapio(true);
+  if (sub === 'cardapio') { location.hash = '#/loja/estudio/itens'; return; }
+  if (sub === 'estudio/itens') return viewCardapio(true);
   if (sub === 'estudio' || sub.startsWith('estudio/')) return viewEstudio(sub.slice(8));
-  app.innerHTML = `${BACK}<a class="btn y back" href="#/loja/cardapio">🍔 Cardápio</a><a class="btn y back" href="#/loja/estudio">Estúdio de Artes</a><a class="btn g back" href="#/loja/msg">Mensagens</a><a class="btn g back" href="#/loja/config">Configurações</a><button class="btn k back" id="out">Sair da gestão</button>
+  app.innerHTML = `${BACK}<a class="btn y back" href="#/loja/estudio/itens">Estúdio de Artes</a><a class="btn g back" href="#/loja/msg">Mensagens</a><a class="btn g back" href="#/loja/config">Configurações</a><button class="btn k back" id="out">Sair da gestão</button>
   <div class="box"><h2>Clientes</h2><div class="row"><input id="q" placeholder="Buscar por nome ou telefone" aria-label="Buscar"><button class="btn" id="novo" style="flex:0 0 auto;margin:4px 0 12px">+ Cadastrar cliente</button></div><div id="lst" class="muted">Carregando…</div></div>`;
   $('#out').onclick = sairGestao; $('#novo').onclick = () => formCliente();
   const { data, error } = await sb.from('clientes').select('id,nome,telefone,carimbos,resgates').order('nome'); if (error) throw error;
@@ -550,8 +556,8 @@ async function route() {
   if (chan) { sb.removeChannel(chan); chan = null; liveOn = false; }
   if (!sb) { app.innerHTML = '<div class="box"><h2>Configuração pendente</h2><p>Defina SUPABASE_URL e SUPABASE_ANON_KEY (veja o README).</p></div>'; return; }
   const h = location.hash.replace(/^#\/?/, '');
-  document.body.dataset.pg = (h === 'cliente' || h === 'cardapio' || h === 'loja' || h.startsWith('loja/')) ? 'in' : 'home';
-  try { if (h === 'cliente') await viewCliente(); else if (h === 'cardapio') await viewCardapio(); else if (h === 'loja' || h.startsWith('loja/')) await viewLoja(h.slice(5)); else viewHome(); }
+  document.body.dataset.pg = (h === 'cliente' || h === 'loja' || h.startsWith('loja/')) ? 'in' : 'home';
+  try { if (h === 'cliente') await viewCliente(); else if (h === 'loja' || h.startsWith('loja/')) await viewLoja(h.slice(5)); else viewHome(); }
   catch (e) { toast(errMsg(e), 1); }
 }
 const th = localStorage.getItem('nb_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');

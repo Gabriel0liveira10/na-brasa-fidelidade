@@ -48,7 +48,7 @@ const validarFoto = f => { if (!TIPOS.includes(f.type)) throw new Error('Use fot
 async function viewEstudio() {
   app.innerHTML = `${BACK}<a class="btn g back" href="#/loja">Clientes</a>
   <div class="box"><div class="row" style="align-items:center"><h2 style="flex:1 1 220px">Estúdio de Artes · Biblioteca</h2>
-  <button class="btn y" id="pmassa" style="flex:0 0 auto">Envio em massa</button><button class="btn" id="pnovo" style="flex:0 0 auto">+ Produto</button></div>
+  <a class="btn g" href="#/loja/estudio/itens" style="flex:0 0 auto">📋 Itens por seção</a><button class="btn y" id="pmassa" style="flex:0 0 auto">Envio em massa</button><button class="btn" id="pnovo" style="flex:0 0 auto">+ Produto</button></div>
   <div class="row"><input id="pq" placeholder="Pesquisar produto" aria-label="Pesquisar">
   <select id="pc" aria-label="Categoria"><option value="">Todas as categorias</option>${CATS.map(c => `<option>${c}</option>`).join('')}</select>
   <select id="pd" aria-label="Disponibilidade"><option value="">Disponíveis e indisponíveis</option><option value="1">Só disponíveis</option><option value="0">Só indisponíveis</option></select>
