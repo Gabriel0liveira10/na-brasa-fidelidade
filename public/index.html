@@ -123,6 +123,12 @@ main:has(.msgs){max-width:1200px}.msgs{display:grid;gap:14px;align-items:start}@
 .fgrid .x{position:absolute;top:3px;right:3px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(0,0,0,.65);color:#fff;cursor:pointer}
 .prev{background:#E5DDD5;border-radius:12px;padding:12px}.bolha{background:#DCF8C6;color:#111;border-radius:10px;padding:8px;max-width:320px;white-space:pre-wrap;font-size:14px}
 .bolha img{width:100%;border-radius:8px;margin-bottom:6px;display:block}#ml{max-height:70vh;overflow:auto}
+.rp-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}
+.rp-chip{flex:0 0 auto;border:1.5px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:7px 13px;font:700 14px Archivo,sans-serif;cursor:pointer}.rp-chip.on{background:var(--yel);border-color:var(--yel);color:#1A1210}
+.rp-list{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.rp-it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}.rp-it:last-child{border:0}.rp-it small{display:block;color:var(--muted)}
+.rp-qt{display:flex;align-items:center;gap:8px}.rp-qt button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--fg);font:800 18px Archivo,sans-serif;cursor:pointer}.rp-qt b{min-width:18px;text-align:center}
+.rp-resumo{margin:0 0 10px;font-weight:800}
 </style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
@@ -408,11 +414,38 @@ async function viewFicha(id, novo) {
   $('#ed').onclick = () => formCliente(c);
   $('#del').onclick = async () => { if (!await confirmar('Excluir cliente?', `${esc(c.nome)} e todo o histórico serão apagados. Isso não pode ser desfeito.`, 'Excluir')) return;
     const { error } = await sb.from('clientes').delete().eq('id', id); if (error) return toast(errMsg(error), 1); toast('Cliente excluído.'); location.hash = '#/loja'; };
-  $('#cb').onclick = () => { const m = modal(`<h3>Registrar pedido</h3><label for="pd">Descrição do pedido (opcional)</label><input id="pd" maxlength="300" placeholder="Ex.: 2 X-Brasa + refri"><label for="pv">Valor (opcional)</label><input id="pv" inputmode="decimal" placeholder="Ex.: 39,90"><div class="row"><button class="btn g" id="cx">Cancelar</button><button class="btn" id="ok">Confirmar e carimbar</button></div>`);
-    m.querySelector('#cx').onclick = () => m.remove();
-    m.querySelector('#ok').onclick = e => busy(e.target, async () => { const raw = m.querySelector('#pv').value.trim().replace(/\./g, '').replace(',', '.');
-      const valor = raw ? Number(raw) : null; if (raw && (isNaN(valor) || valor < 0)) throw new Error('Valor inválido. Ex.: 39,90');
-      const { data: n, error } = await sb.rpc('carimbar', { p_cliente: id, p_descricao: m.querySelector('#pd').value, p_valor: valor }); if (error) throw error;
+  $('#cb').onclick = async () => {
+    const pPreco = s => { s = String(s ?? '').replace(/[^\d.,]/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return Number(s); };
+    const { data: menu } = await sb.from('produtos').select('id,nome,categoria,preco,preco_promo,opcoes,disponivel,ordem').eq('disponivel', true).order('ordem').order('criado_em');
+    const linhas = []; (menu || []).forEach(p => { const base = p.preco_promo ?? p.preco, cat = p.categoria || 'Outros', ops = Array.isArray(p.opcoes) ? p.opcoes.filter(o => o && o.nome) : [];
+      if (ops.length) ops.forEach((o, k) => linhas.push({ k: `${p.id}:${k}`, cat, nome: p.nome, sub: o.nome, preco: o.preco ?? base }));
+      else linhas.push({ k: p.id, cat, nome: p.nome, sub: '', preco: base }); });
+    const ORD = ['Hambúrgueres', 'Outros produtos', 'Combos', 'Batatas e acompanhamentos', 'Bebidas', 'Sobremesas', 'Adicionais'], ROT = { 'Outros produtos': 'Baguetes e outros', 'Batatas e acompanhamentos': 'Acompanhamentos' };
+    const cats = [...ORD.filter(c => linhas.some(l => l.cat === c)), ...new Set(linhas.map(l => l.cat).filter(c => !ORD.includes(c)))];
+    const qtd = {}; let cat = cats[0], manD = false, manV = false;
+    const m = modal(`<h3>Registrar pedido</h3>
+    ${cats.length ? '<div class="rp-chips" id="ch"></div><div class="rp-list" id="il"></div><p class="rp-resumo" id="resumo"></p>' : '<p class="muted">Nenhum produto disponível no cardápio do Estúdio. Você ainda pode preencher à mão abaixo.</p>'}
+    <label for="pd">Descrição do pedido (opcional)</label><input id="pd" maxlength="300" placeholder="Ex.: 2 X-Brasa + refri">
+    <label for="pv">Valor (opcional)</label><input id="pv" inputmode="decimal" placeholder="Ex.: 39,90">
+    ${cats.length ? '<button class="btn g" id="rc" style="display:none;margin:0 0 12px;padding:9px 14px">↺ Atualizar com os itens escolhidos</button>' : ''}
+    <div class="row"><button class="btn g" id="cx">Cancelar</button><button class="btn" id="ok">Confirmar e carimbar</button></div>`);
+    const q = s => m.querySelector(s), pd = q('#pd'), pv = q('#pv'), cent = l => l.preco == null ? 0 : Math.round(Number(l.preco) * 100);
+    const sync = () => { const sel = linhas.filter(l => qtd[l.k] > 0), v = sel.reduce((t, l) => t + qtd[l.k] * cent(l), 0), n = sel.reduce((t, l) => t + qtd[l.k], 0);
+      q('#resumo').textContent = n ? `${n} item(ns) · ${fBRL(v / 100)}` : '';
+      if (!manD) pd.value = sel.map(l => `${qtd[l.k]}x ${l.nome}${l.sub ? ` (${l.sub})` : ''}`).join(', ').slice(0, 300);
+      if (!manV) pv.value = n ? (v / 100).toFixed(2).replace('.', ',') : '';
+      q('#rc').style.display = (manD || manV) && n ? '' : 'none'; };
+    const draw = () => {
+      q('#ch').innerHTML = cats.map(c => { const n = linhas.filter(l => l.cat === c).reduce((t, l) => t + (qtd[l.k] || 0), 0); return `<button type="button" class="rp-chip${c === cat ? ' on' : ''}" data-c="${esc(c)}">${esc(ROT[c] || c)}${n ? ` · ${n}` : ''}</button>`; }).join('');
+      q('#il').innerHTML = linhas.filter(l => l.cat === cat).map(l => `<div class="rp-it"><span>${esc(l.nome)}${l.sub ? ` <span class="muted">· ${esc(l.sub)}</span>` : ''}<small>${l.preco == null ? 'sem preço' : fBRL(l.preco)}</small></span><span class="rp-qt"><button type="button" data-m="${esc(l.k)}" aria-label="Menos ${esc(l.nome)}">−</button><b>${qtd[l.k] || 0}</b><button type="button" data-p="${esc(l.k)}" aria-label="Mais ${esc(l.nome)}">+</button></span></div>`).join('');
+      q('#ch').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; draw(); });
+      q('#il').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { qtd[b.dataset.p] = (qtd[b.dataset.p] || 0) + 1; draw(); sync(); });
+      q('#il').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { qtd[b.dataset.m] = Math.max(0, (qtd[b.dataset.m] || 0) - 1); draw(); sync(); }); };
+    if (cats.length) { draw(); pd.oninput = () => { manD = true; sync(); }; pv.oninput = () => { manV = true; sync(); }; q('#rc').onclick = () => { manD = manV = false; sync(); }; }
+    q('#cx').onclick = () => m.remove();
+    q('#ok').onclick = e => busy(e.target, async () => { const raw = pv.value.trim();
+      const valor = raw ? pPreco(raw) : null; if (raw && (!isFinite(valor) || valor < 0)) throw new Error('Valor inválido. Ex.: 39,90');
+      const { data: n, error } = await sb.rpc('carimbar', { p_cliente: id, p_descricao: pd.value, p_valor: valor }); if (error) throw error;
       m.remove(); toast('Carimbo registrado com sucesso!'); viewFicha(id, n - 1); }); };
   $('#un').onclick = e => busy(e.target, async () => { if (!await confirmar('Desfazer último carimbo?', 'O registro original fica no histórico, marcado como desfeito.', 'Desfazer')) return;
     const { error } = await sb.rpc('desfazer_carimbo', { p_cliente: id }); if (error) throw error; toast('Último carimbo desfeito.'); viewFicha(id); });
