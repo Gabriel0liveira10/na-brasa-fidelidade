@@ -107,6 +107,13 @@ body[data-pg=in] #fundo .veu{background:radial-gradient(120% 60% at 50% 100%,rgb
 main>.muted,main>p,main>h1,main>h2,main>h3{color:#F7EEE6}
 @media (prefers-reduced-motion:reduce){#fundo .foto.vivo img,#fundo .calor,#fundo .sobe,#fundo .bal,#fundo .g3 svg,.logo3d,.logo3d svg,.brand svg{animation:none}#fundo .sobe{opacity:.4;bottom:auto;top:var(--y)}}
 main:has(.msgs){max-width:1200px}.msgs{display:grid;gap:14px;align-items:start}@media(min-width:900px){.msgs{grid-template-columns:1fr 1fr}.msgs>.box{margin:0}}
+.mnav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 0;background:rgba(20,4,4,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.mnav .btn{flex:0 0 auto}
+.msec>h2{color:#F7EEE6;margin-top:18px}
+.mc{display:grid;grid-template-columns:96px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0}
+.mc img{width:96px;height:96px;border-radius:10px;object-fit:cover}.mc h3{margin:0;font-size:19px}.mc p{margin:4px 0 8px;font-size:14px}
+.mcp{display:flex;justify-content:space-between;align-items:center;gap:8px}.mcp b{color:var(--red);font-size:17px}.mcp small{font-weight:600;color:var(--muted)}.mcp .btn{padding:8px 16px}
+.selos span{display:inline-block;background:var(--yel);color:#1A1210;font:800 11px Archivo,sans-serif;border-radius:6px;padding:2px 6px;margin:0 4px 4px 0}.mc.ind{opacity:.55}
+@media(min-width:760px){.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
 .fila{position:sticky;top:0;z-index:2;background:var(--yel);color:#1A1210;border-radius:12px;padding:10px;margin-bottom:10px}
 .item .ck{width:22px;height:22px;margin:0 10px 0 0;flex:0 0 auto}.item .acoes{display:flex;gap:6px;flex:0 0 auto}
 .tabs2{display:flex;gap:8px;margin-bottom:10px}.tabs2 .btn{flex:1}
@@ -172,6 +179,23 @@ function viewHome() {
   <div style="max-width:480px;width:100%;margin:0 auto"><a class="btn full" style="background:#fff;color:var(--red);margin-bottom:10px;font-size:17px" href="https://www.hamburguerianabrasa.com.br/" target="_blank" rel="noopener">🍔 Ver cardápio e fazer pedido</a><div class="row"><a class="btn y" href="#/cliente">Área do Cliente</a><a class="btn k" href="#/loja">Área da Loja</a></div></div></section>`;
 }
 
+/* ---------------- CARDÁPIO (dados da Biblioteca do Estúdio) ---------------- */
+async function viewCardapio() {
+  const [{ data, error }, n] = await Promise.all([sb.from('produtos').select('id,nome,categoria,descricao,preco,preco_promo,foto_path,png_path,disponivel,selos,a_partir').order('criado_em'), lojaWpp()]);
+  if (error) throw new Error('Cardápio indisponível no momento.');
+  const SEC = [['Hambúrgueres', '🍔 Hambúrgueres'], ['Outros produtos', '🥖 Baguetes e outros'], ['Combos', '🎁 Combos'], ['Batatas e acompanhamentos', '🍟 Acompanhamentos'], ['Bebidas', '🥤 Bebidas'], ['Sobremesas', '🍨 Sobremesas'], ['Adicionais', '➕ Adicionais']]
+    .filter(([c]) => data.some(p => p.categoria === c));
+  const preco = p => p.preco_promo != null ? `${p.preco != null ? `<s class="muted">${fBRL(p.preco)}</s> ` : ''}${fBRL(p.preco_promo)}` : fBRL(p.preco);
+  const card = p => `<article class="mc${p.disponivel ? '' : ' ind'}"><img loading="lazy" src="${urlMidia(p.png_path || p.foto_path)}" alt="${esc(p.nome)}"><div>
+    <div class="selos">${(p.selos || []).map(x => `<span>${esc(x)}</span>`).join('')}</div><h3>${esc(p.nome)}</h3><p class="muted">${esc(p.descricao || '')}</p>
+    <div class="mcp"><b>${p.a_partir ? '<small>a partir de</small> ' : ''}${preco(p)}</b>${!p.disponivel ? '<span class="muted">Indisponível</span>'
+      : n ? `<a class="btn y" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent('Olá! Quero pedir: ' + p.nome)}">Pedir</a>` : ''}</div></div></article>`;
+  app.innerHTML = `${BACK}<h1 style="font-size:34px;margin-bottom:0">🎄 Cardápio na brasa</h1><p class="muted" style="margin-top:4px">…com um toque de Natal.</p>
+  <nav class="mnav">${SEC.map(([, t], k) => `<button class="btn g" data-k="${k}">${t}</button>`).join('')}</nav>
+  ${SEC.map(([c, t], k) => `<section class="msec" id="sec${k}"><h2>${t}</h2><div class="mgrid">${data.filter(p => p.categoria === c).map(card).join('')}</div></section>`).join('')}`;
+  document.querySelectorAll('.mnav [data-k]').forEach(b => b.onclick = () => $('#sec' + b.dataset.k).scrollIntoView({ behavior: 'smooth' }));
+}
+
 /* ---------------- FUNDO VIVO (vale para todas as telas) ---------------- */
 const CLD = 'https://res.cloudinary.com/dcsail6rn/image/upload/';
 const FUNDOS_CLD = ['v1780845150/supremo_simples_c3jwtp.webp', 'v1780845372/eno_gxpaxb.webp', 'v1780844752/smash_triplo_i9g53r.webp',
@@ -189,6 +213,8 @@ const FOTOS = [
   { l: 'porcao-2.webp', tipo: 'retrato' },
   { n: FUNDOS_CLD[4] },
   { n: FUNDOS_CLD[5] },
+  { n: 'v1780845524/frango_simples_hvxa4k.webp' },
+  { l: 'frango-no-pote.webp', tipo: 'retrato' },
 ];
 function iniciarFundo() {
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches, raiz = $('#fundo');
@@ -505,8 +531,8 @@ async function route() {
   if (chan) { sb.removeChannel(chan); chan = null; liveOn = false; }
   if (!sb) { app.innerHTML = '<div class="box"><h2>Configuração pendente</h2><p>Defina SUPABASE_URL e SUPABASE_ANON_KEY (veja o README).</p></div>'; return; }
   const h = location.hash.replace(/^#\/?/, '');
-  document.body.dataset.pg = (h === 'cliente' || h === 'loja' || h.startsWith('loja/')) ? 'in' : 'home';
-  try { if (h === 'cliente') await viewCliente(); else if (h === 'loja' || h.startsWith('loja/')) await viewLoja(h.slice(5)); else viewHome(); }
+  document.body.dataset.pg = (h === 'cliente' || h === 'cardapio' || h === 'loja' || h.startsWith('loja/')) ? 'in' : 'home';
+  try { if (h === 'cliente') await viewCliente(); else if (h === 'cardapio') await viewCardapio(); else if (h === 'loja' || h.startsWith('loja/')) await viewLoja(h.slice(5)); else viewHome(); }
   catch (e) { toast(errMsg(e), 1); }
 }
 const th = localStorage.getItem('nb_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
